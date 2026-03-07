@@ -15,9 +15,11 @@ import {
   CartesianGrid, 
   Tooltip, 
   ResponsiveContainer, 
-  Cell
+  Cell,
+  PieChart,
+  Pie
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Monitor, Server as ServerIcon, Cloud } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -33,11 +35,13 @@ export default function DashboardPage() {
   const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
   const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
+  const assetsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'assets') : null, [firestore]);
   const activeIncidentsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu')) : null, [firestore]);
 
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
   const { data: risks } = useCollection(risksQuery);
+  const { data: assets } = useCollection(assetsQuery);
   const { data: activeIncidents } = useCollection(activeIncidentsQuery);
 
   const complianceRate = controls && controls.length > 0 
@@ -70,18 +74,25 @@ export default function DashboardPage() {
     router.push(`/risks?likelihood=${likelihood}&impact=${impact}`);
   };
 
+  const assetDistribution = [
+    { name: 'PC', value: assets?.filter((a: any) => a.type === 'Poste de travail').length || 0, color: '#2563eb' },
+    { name: 'Server', value: assets?.filter((a: any) => a.type === 'Serveur').length || 0, color: '#f97316' },
+    { name: 'Cloud', value: assets?.filter((a: any) => a.location === 'Cloud').length || 0, color: '#0ea5e9' },
+    { name: 'Autre', value: assets?.filter((a: any) => a.type !== 'Poste de travail' && a.type !== 'Serveur').length || 0, color: '#94a3b8' },
+  ].filter(d => d.value > 0);
+
   return (
     <AppLayout>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">{t('welcome')}</h1>
-          <p className="text-muted-foreground text-lg">Pilotage souverain de la certification et de la résilience cyber.</p>
+          <h1 className="text-4xl font-black tracking-tighter text-foreground">{t('welcome')}</h1>
+          <p className="text-muted-foreground text-lg font-medium">Pilotage souverain de la certification et de la résilience cyber (PC & Serveurs).</p>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="px-3 py-1 bg-emerald-50 text-emerald-700 border-emerald-200/50 font-bold text-[10px] uppercase tracking-widest">
+          <Badge variant="outline" className="px-3 py-1 bg-emerald-50 text-emerald-700 border-emerald-200/50 font-black text-[10px] uppercase tracking-[0.2em]">
             Temps Réel ISO 27001
           </Badge>
-          <Button size="sm" className="gap-2 shadow-xl shadow-primary/20 rounded-xl px-6 h-11" onClick={() => router.push('/analytics')}>
+          <Button size="sm" className="gap-2 shadow-2xl shadow-primary/30 rounded-2xl px-8 h-12 font-bold" onClick={() => router.push('/analytics')}>
             <ArrowUpRight className="size-4" />
             Reporting Analyste
           </Button>
@@ -95,21 +106,21 @@ export default function DashboardPage() {
           { title: t('auditReadiness'), value: complianceRate > 50 ? 'Élevée' : 'Critique', sub: 'Exigences ISO 27001', icon: FileCheck, trend: 'neutral', color: 'text-primary' },
           { title: t('maturityLevels'), value: `Niv. ${complianceRate > 70 ? '4' : '3'}`, sub: 'Objectif Performance', icon: Target, trend: 'up' },
         ].map((item, idx) => (
-          <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative rounded-3xl">
-            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-20 transition-opacity">
-              <item.icon className="size-20" />
+          <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative rounded-[2.5rem]">
+            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-20 transition-opacity">
+              <item.icon className="size-24" />
             </div>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">{item.title}</CardTitle>
-              <div className={cn("p-2 bg-accent/40 rounded-xl", item.color)}>
-                <item.icon className="size-4" />
+              <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/60">{item.title}</CardTitle>
+              <div className={cn("p-3 bg-accent/40 rounded-2xl", item.color)}>
+                <item.icon className="size-5" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-black tracking-tighter">{item.value}</div>
+              <div className="text-4xl font-black tracking-tighter">{item.value}</div>
               <div className="flex items-center gap-1.5 mt-2">
                 <TrendingUp className={cn("size-3", item.trend === 'up' ? "text-emerald-500" : "text-destructive")} />
-                <p className="text-[11px] font-bold text-muted-foreground">{item.sub}</p>
+                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">{item.sub}</p>
               </div>
             </CardContent>
           </Card>
@@ -119,24 +130,24 @@ export default function DashboardPage() {
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-10">
         <div className="lg:col-span-7 space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-3xl overflow-hidden">
-              <CardHeader className="bg-accent/5 pb-4">
-                <CardTitle className="text-lg font-bold flex items-center gap-2">
+            <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
+              <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
+                <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest">
                   <ShieldCheck className="size-5 text-primary" />
-                  Performance par Norme
+                  Performance Normative
                 </CardTitle>
               </CardHeader>
-              <CardContent className="h-[250px] pt-6">
+              <CardContent className="h-[280px] pt-8">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={frameworkData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} />
-                    <YAxis unit="%" axisLine={false} tickLine={false} />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={10} fontWeight="bold" />
+                    <YAxis unit="%" axisLine={false} tickLine={false} fontSize={10} />
                     <Tooltip 
                       cursor={{ fill: 'hsl(var(--accent))' }}
-                      contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)' }}
+                      contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)', fontWeight: 'bold' }}
                     />
-                    <Bar dataKey="value" radius={[8, 8, 0, 0]} barSize={40}>
+                    <Bar dataKey="value" radius={[12, 12, 0, 0]} barSize={50}>
                       {frameworkData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
@@ -146,22 +157,22 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-3xl">
-              <CardHeader className="bg-accent/5 pb-4">
-                <CardTitle className="text-lg font-bold flex items-center gap-2">
+            <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
+              <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
+                <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest">
                   <Grid3X3 className="size-5 text-primary" />
                   {t('riskHeatmap')}
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-6 gap-1.5 mt-4">
+              <CardContent className="p-8">
+                <div className="grid grid-cols-6 gap-2">
                   <div className="col-span-1" />
                   {[1, 2, 3, 4, 5].map(imp => (
                     <div key={imp} className="text-[10px] text-center font-black text-muted-foreground/60 uppercase">Imp-{imp}</div>
                   ))}
                   {[5, 4, 3, 2, 1].map(lik => (
                     <React.Fragment key={lik}>
-                      <div className="text-[10px] flex items-center justify-end font-black text-muted-foreground/60 pr-2 uppercase">Prob-{lik}</div>
+                      <div className="text-[10px] flex items-center justify-end font-black text-muted-foreground/60 pr-3 uppercase">Prob-{lik}</div>
                       {[1, 2, 3, 4, 5].map(imp => {
                         const key = `${lik}-${imp}`;
                         const count = riskCounts[key] || 0;
@@ -171,10 +182,10 @@ export default function DashboardPage() {
                             key={key} 
                             onClick={() => handleCellClick(key, count)}
                             className={cn(
-                              "aspect-square rounded-lg flex items-center justify-center text-[11px] font-black text-white transition-all hover:scale-105 cursor-pointer ring-offset-2 ring-primary/20",
+                              "aspect-square rounded-xl flex items-center justify-center text-xs font-black text-white transition-all hover:scale-110 cursor-pointer ring-offset-4 ring-primary/20",
                               getHeatmapColor(lik, imp),
-                              isSelected && "ring-4 scale-110 z-10",
-                              count === 0 && "opacity-40 cursor-default hover:scale-100"
+                              isSelected && "ring-4 scale-125 z-10 shadow-2xl",
+                              count === 0 && "opacity-30 cursor-default hover:scale-100"
                             )}
                             title={`Probabilité: ${lik}, Impact: ${imp} (${count} risques)`}
                           >
@@ -185,46 +196,84 @@ export default function DashboardPage() {
                     </React.Fragment>
                   ))}
                 </div>
-                <div className="flex justify-between items-center mt-4 pt-4 border-t border-border/40">
-                  <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest italic">ISO 27005 Methodology</p>
-                  <Button variant="link" className="h-auto p-0 text-[10px] font-black uppercase" onClick={() => router.push('/risks')}>
-                    Voir registre <ArrowRight className="size-3 ml-1" />
+                <div className="flex justify-between items-center mt-8 pt-4 border-t border-border/40">
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] italic">ISO 27005 Methodology</p>
+                  <Button variant="link" className="h-auto p-0 text-[10px] font-black uppercase tracking-widest text-primary" onClick={() => router.push('/risks')}>
+                    Voir registre <ArrowRight className="size-3 ml-1.5" />
                   </Button>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          <Card className="bg-destructive/5 border-destructive/20 shadow-xl overflow-hidden rounded-3xl">
-            <CardHeader className="flex flex-row items-center gap-3 bg-destructive/10">
-              <div className="size-10 bg-destructive/20 rounded-2xl flex items-center justify-center">
-                <Bell className="size-5 text-destructive" />
-              </div>
-              <div>
-                <CardTitle className="text-lg font-bold">{t('complianceAlerts')}</CardTitle>
-                <CardDescription className="text-xs font-black uppercase tracking-widest text-destructive/70">Points de vigilance immédiats.</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4 p-6">
-              {activeIncidents && activeIncidents.length > 0 ? activeIncidents.slice(0, 3).map((inc: any) => (
-                <div key={inc.id} className="flex items-center gap-4 p-4 bg-white shadow-sm rounded-2xl border border-border/40 hover:border-destructive/30 transition-all group">
-                  <AlertTriangle className="size-5 text-destructive animate-pulse group-hover:scale-110 transition-transform" />
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-foreground">{inc.title}</p>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-0.5">{inc.severity} • {inc.status}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
+              <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
+                <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest">
+                  <Monitor className="size-5 text-primary" />
+                  Inventaire PC & Serveurs
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="h-[250px] flex items-center justify-center">
+                {assetDistribution.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={assetDistribution}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={90}
+                        paddingAngle={8}
+                        dataKey="value"
+                      >
+                        {assetDistribution.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip 
+                        contentStyle={{ borderRadius: '20px', border: 'none', boxShadow: '0 20px 40px -10px rgb(0 0 0 / 0.1)' }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="text-center space-y-2 opacity-40">
+                    <ServerIcon className="size-10 mx-auto" />
+                    <p className="text-xs font-black uppercase tracking-widest italic">Aucun actif PC/Serveur</p>
                   </div>
-                  <Button size="sm" className="bg-destructive/10 text-destructive hover:bg-destructive hover:text-white rounded-xl text-[10px] font-bold uppercase px-4" onClick={() => router.push('/incidents')}>
-                    Traiter
-                  </Button>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="bg-destructive/5 border-destructive/20 shadow-2xl overflow-hidden rounded-[2.5rem]">
+              <CardHeader className="flex flex-row items-center gap-4 bg-destructive/10 p-6 border-b border-destructive/20">
+                <div className="size-12 bg-destructive/20 rounded-2xl flex items-center justify-center">
+                  <Bell className="size-6 text-destructive" />
                 </div>
-              )) : (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <Shield className="size-12 text-emerald-500/20 mb-3" />
-                  <p className="text-xs font-bold text-muted-foreground italic uppercase tracking-widest">{t('noAlerts')}</p>
+                <div>
+                  <CardTitle className="text-lg font-black tracking-widest uppercase">{t('complianceAlerts')}</CardTitle>
+                  <CardDescription className="text-[10px] font-black uppercase tracking-[0.2em] text-destructive/70">Points de vigilance immédiats.</CardDescription>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardHeader>
+              <CardContent className="space-y-4 p-8">
+                {activeIncidents && activeIncidents.length > 0 ? activeIncidents.slice(0, 3).map((inc: any) => (
+                  <div key={inc.id} className="flex items-center gap-4 p-5 bg-white shadow-xl rounded-2xl border border-border/40 hover:border-destructive/40 transition-all group cursor-pointer" onClick={() => router.push('/incidents')}>
+                    <AlertTriangle className="size-6 text-destructive animate-pulse group-hover:scale-125 transition-transform" />
+                    <div className="flex-1">
+                      <p className="text-sm font-black text-foreground">{inc.title}</p>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mt-1">{inc.severity} • {inc.status}</p>
+                    </div>
+                    <ArrowRight className="size-4 text-muted-foreground/30 group-hover:text-destructive group-hover:translate-x-1 transition-all" />
+                  </div>
+                )) : (
+                  <div className="flex flex-col items-center justify-center py-14 text-center">
+                    <Shield className="size-14 text-emerald-500/20 mb-4" />
+                    <p className="text-xs font-black text-muted-foreground italic uppercase tracking-[0.3em]">{t('noAlerts')}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         <div className="lg:col-span-3">

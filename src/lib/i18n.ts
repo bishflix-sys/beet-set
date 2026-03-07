@@ -134,6 +134,11 @@ export const translations = {
     notifications: 'Notifications',
     markAllRead: 'Tout marquer comme lu',
     noNotifications: 'Aucune nouvelle notification.',
+    location: 'Localisation',
+    onPremise: 'Sur site',
+    cloud: 'Cloud',
+    pc: 'Poste PC',
+    server: 'Serveur'
   },
   wo: {
     appName: 'beet set',
@@ -267,6 +272,11 @@ export const translations = {
     notifications: 'Xibaar yi',
     markAllRead: 'Mbind lepp ni lu ñu jàng',
     noNotifications: 'Amul xibaar yu bees.',
+    location: 'Fi mu ne',
+    onPremise: 'Ci biir',
+    cloud: 'Cloud',
+    pc: 'PC bi',
+    server: 'Serveur bi'
   }
 };
 
