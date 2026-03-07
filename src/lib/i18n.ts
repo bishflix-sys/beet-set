@@ -107,6 +107,10 @@ export const translations = {
     riskDistribution: 'Distribution des risques',
     complianceEvolution: 'Évolution de la conformité (6 mois)',
     downloadCSV: 'Télécharger CSV',
+    aiMitigationHelper: 'Aide au traitement (IA)',
+    strategyRecommended: 'Stratégie recommandée',
+    suggestedMeasures: 'Mesures suggérées',
+    aiAnalysis: 'Analyse IA',
   },
   wo: {
     appName: 'beet set',
@@ -213,6 +217,10 @@ export const translations = {
     riskDistribution: 'Séddalë gaax-gaax yi',
     complianceEvolution: 'Ni yoon wi tollu (6 weer)',
     downloadCSV: 'Waccé CSV',
+    aiMitigationHelper: 'Dimbali IA (IA)',
+    strategyRecommended: 'Li IA bi digle',
+    suggestedMeasures: 'Li ñuy digle',
+    aiAnalysis: 'IA Analyse',
   }
 };
 

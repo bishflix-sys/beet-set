@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -11,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Database, AlertTriangle, Loader2 } from 'lucide-react';
+import { Plus, Database, AlertTriangle, Loader2, Sparkles, BrainCircuit } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { suggestRiskMitigation, RiskMitigationOutput } from '@/ai/flows/ai-risk-mitigation';
 
 export default function RisksPage() {
   const { t } = useLanguage();
@@ -28,7 +28,10 @@ export default function RisksPage() {
   
   const [isAssetDialogOpen, setIsAssetDialogOpen] = useState(false);
   const [isRiskDialogOpen, setIsRiskDialogOpen] = useState(false);
+  const [isAiDialogOpen, setIsAiDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiResult, setAiResult] = useState<RiskMitigationOutput | null>(null);
 
   const assetsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'assets') : null, [firestore]);
   const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
@@ -46,6 +49,29 @@ export default function RisksPage() {
       timestamp: serverTimestamp(),
       type: 'info'
     });
+  };
+
+  const handleAiAssistance = async (risk: any) => {
+    setAiLoading(true);
+    setIsAiDialogOpen(true);
+    try {
+      const result = await suggestRiskMitigation({
+        scenario: risk.scenario,
+        threat: risk.threat,
+        impact: risk.impact,
+        likelihood: risk.likelihood
+      });
+      setAiResult(result);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Erreur IA",
+        description: "Impossible de contacter l'expert IA."
+      });
+      setIsAiDialogOpen(false);
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const handleAddAsset = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -245,62 +271,64 @@ export default function RisksPage() {
                 <CardDescription>{t('riskMethodology')}</CardDescription>
               </div>
               
-              <Dialog open={isRiskDialogOpen} onOpenChange={setIsRiskDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" className="gap-2">
-                    <Plus className="size-4" />
-                    {t('assessRisk')}
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <form onSubmit={handleAddRisk}>
-                    <DialogHeader>
-                      <DialogTitle>{t('assessRisk')}</DialogTitle>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="scenario">{t('scenario')}</Label>
-                        <Input id="scenario" name="scenario" required />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="threat">{t('threat')}</Label>
-                        <Input id="threat" name="threat" required />
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
+              <div className="flex gap-2">
+                <Dialog open={isRiskDialogOpen} onOpenChange={setIsRiskDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="gap-2">
+                      <Plus className="size-4" />
+                      {t('assessRisk')}
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <form onSubmit={handleAddRisk}>
+                      <DialogHeader>
+                        <DialogTitle>{t('assessRisk')}</DialogTitle>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
                         <div className="space-y-2">
-                          <Label htmlFor="likelihood">{t('likelihood')} (1-5)</Label>
-                          <Input id="likelihood" name="likelihood" type="number" min="1" max="5" defaultValue="3" required />
+                          <Label htmlFor="scenario">{t('scenario')}</Label>
+                          <Input id="scenario" name="scenario" required />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="impact">{t('impact')} (1-5)</Label>
-                          <Input id="impact" name="impact" type="number" min="1" max="5" defaultValue="3" required />
+                          <Label htmlFor="threat">{t('threat')}</Label>
+                          <Input id="threat" name="threat" required />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="likelihood">{t('likelihood')} (1-5)</Label>
+                            <Input id="likelihood" name="likelihood" type="number" min="1" max="5" defaultValue="3" required />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="impact">{t('impact')} (1-5)</Label>
+                            <Input id="impact" name="impact" type="number" min="1" max="5" defaultValue="3" required />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="treatment">{t('treatment')}</Label>
+                          <Select name="treatment" defaultValue="Atténuer">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Atténuer">Atténuer</SelectItem>
+                              <SelectItem value="Accepter">Accepter</SelectItem>
+                              <SelectItem value="Transférer">Transférer</SelectItem>
+                              <SelectItem value="Éviter">Éviter</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="treatment">{t('treatment')}</Label>
-                        <Select name="treatment" defaultValue="Atténuer">
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Atténuer">Atténuer</SelectItem>
-                            <SelectItem value="Accepter">Accepter</SelectItem>
-                            <SelectItem value="Transférer">Transférer</SelectItem>
-                            <SelectItem value="Éviter">Éviter</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <Button type="button" variant="ghost" onClick={() => setIsRiskDialogOpen(false)}>{t('cancel')}</Button>
-                      <Button type="submit" disabled={loading}>
-                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {t('save')}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </DialogContent>
-              </Dialog>
+                      <DialogFooter>
+                        <Button type="button" variant="ghost" onClick={() => setIsRiskDialogOpen(false)}>{t('cancel')}</Button>
+                        <Button type="submit" disabled={loading}>
+                          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          {t('save')}
+                        </Button>
+                      </DialogFooter>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
             </CardHeader>
             <CardContent>
               <Table>
@@ -310,7 +338,7 @@ export default function RisksPage() {
                     <TableHead>{t('threat')}</TableHead>
                     <TableHead>V x I</TableHead>
                     <TableHead>{t('score')}</TableHead>
-                    <TableHead>{t('treatment')}</TableHead>
+                    <TableHead className="text-right">{t('actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -326,8 +354,11 @@ export default function RisksPage() {
                           {risk.score}
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{risk.treatment}</Badge>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" className="gap-2 text-accent hover:text-accent hover:bg-accent/10" onClick={() => handleAiAssistance(risk)}>
+                          <Sparkles className="size-3" />
+                          {t('aiAnalysis')}
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -340,6 +371,59 @@ export default function RisksPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={isAiDialogOpen} onOpenChange={setIsAiDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <BrainCircuit className="size-5 text-accent" />
+              {t('aiMitigationHelper')}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="py-4">
+            {aiLoading ? (
+              <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                <Loader2 className="size-10 animate-spin text-accent" />
+                <p className="text-sm text-muted-foreground">{t('thinking')}</p>
+              </div>
+            ) : aiResult ? (
+              <div className="space-y-6">
+                <div>
+                  <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-2">{t('strategyRecommended')}</h4>
+                  <Badge className="text-lg px-4 py-1 bg-accent/20 text-accent border-accent/20">
+                    {aiResult.suggestedStrategy}
+                  </Badge>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">{t('suggestedMeasures')}</h4>
+                  <div className="grid gap-3">
+                    {aiResult.detailedMeasures.map((measure, idx) => (
+                      <div key={idx} className="p-4 rounded-xl border border-border/50 bg-accent/5 flex flex-col gap-1">
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-sm text-foreground">{measure.measure}</span>
+                          <Badge variant="outline" className="text-[10px]">{measure.type}</Badge>
+                        </div>
+                        <span className="text-[10px] text-muted-foreground italic">Difficulté : {measure.difficulty}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-4 bg-muted rounded-xl">
+                  <h4 className="text-xs font-bold uppercase text-muted-foreground mb-1">Raisonnement (ISO 27005)</h4>
+                  <p className="text-xs leading-relaxed text-foreground/80">{aiResult.reasoning}</p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+          
+          <DialogFooter>
+            <Button onClick={() => setIsAiDialogOpen(false)}>{t('cancel')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }
