@@ -41,6 +41,20 @@
         "treatment": { "type": "string", "enum": ["Atténuer", "Accepter", "Transférer", "Éviter"] }
       },
       "required": ["scenario", "threat", "score", "treatment"]
+    },
+    "Activity": {
+      "title": "Activité Utilisateur",
+      "description": "Journal des actions effectuées par les utilisateurs sur la plateforme.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "details": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "warning", "success", "error"] }
+      },
+      "required": ["userId", "action", "timestamp"]
     }
   },
   "auth": {
@@ -58,6 +72,10 @@
     "/risks/{riskId}": {
       "schema": "Risk",
       "description": "Registre des risques identifiés."
+    },
+    "/activities/{activityId}": {
+      "schema": "Activity",
+      "description": "Journal d'activité global."
     }
   }
 }

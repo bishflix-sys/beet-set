@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect } from 'react';
@@ -47,6 +48,7 @@ import {
   DropdownMenuLabel
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { GrcTerminal } from './GrcTerminal';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t, language, setLanguage } = useLanguage();
@@ -229,6 +231,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               {children}
             </div>
           </main>
+          <GrcTerminal />
         </SidebarInset>
       </div>
     </SidebarProvider>

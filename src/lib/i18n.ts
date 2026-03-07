@@ -1,3 +1,4 @@
+
 export type Language = 'fr' | 'wo';
 
 export const translations = {
@@ -81,6 +82,15 @@ export const translations = {
     assessRisk: 'Nouveau risque',
     authError: "Erreur d'authentification",
     loginSuccess: "Connexion réussie",
+    terminalTitle: 'Terminal GRC',
+    terminalPlaceholder: 'Tapez une commande (ex: /help)...',
+    userActivity: 'Activité Récente',
+    activityLog: 'Journal des actions',
+    noActivity: 'Aucune activité récente.',
+    commandNotFound: 'Commande non reconnue. Tapez /help pour la liste.',
+    helpCommand: 'Commandes disponibles : /help, /status, /clear, /incident [titre]',
+    statusCommand: 'Système opérationnel. Conformité à 75%.',
+    clearCommand: 'Console effacée.',
   },
   wo: {
     appName: 'beet set',
@@ -108,7 +118,7 @@ export const translations = {
     language: 'Làmmiñ',
     welcome: 'Tablo bi',
     suggestMappings: 'AI: Xool mbootaay yi',
-    generateSoA: 'AI: Defal ma SoA bi',
+    generateSoA: 'AI: Defar SoA bi',
     assetInventory: 'Saytu alal yi',
     riskAssessment: 'Xool gaax-gaax yi',
     reportedIncidents: 'Li xewoon',
@@ -162,6 +172,15 @@ export const translations = {
     assessRisk: 'Natt gaax-gaax',
     authError: "Njuumte ci ubbi bunt bi",
     loginSuccess: "Duggu nga ak jàmm",
+    terminalTitle: 'GRC Terminal',
+    terminalPlaceholder: 'Bindal linga bëgg...',
+    userActivity: 'Li ñu mujj def',
+    activityLog: 'Journal u jëf yi',
+    noActivity: 'Amul lu ñu mujj def.',
+    commandNotFound: 'Xamu ma lii. Bindal /help.',
+    helpCommand: 'Li nga mën a bind : /help, /status, /clear, /incident [titre]',
+    statusCommand: 'Lepp mu ngi dox bu baax.',
+    clearCommand: 'Console bi set na.',
   }
 };
 

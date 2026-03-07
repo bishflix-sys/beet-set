@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -22,22 +23,20 @@ import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight } from
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { ActivityFeed } from '@/components/ActivityFeed';
 
 export default function DashboardPage() {
   const { t } = useLanguage();
   const firestore = useFirestore();
 
-  // Requêtes mémoïsées pour la performance
   const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
-  const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
 
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
-  const { data: risks } = useCollection(risksQuery);
 
   const activeIncidentsCount = incidents?.filter(i => i.status !== 'Résolu').length || 0;
-  const complianceRate = controls ? Math.round((controls.filter(c => c.status === 'Conforme').length / controls.length) * 100) || 0 : 75;
+  const complianceRate = controls ? Math.round((controls.filter(c => c.status === 'Conforme').length / (controls.length || 1)) * 100) || 0 : 75;
 
   const frameworkData = [
     { name: 'ISO 27002', value: complianceRate, color: 'hsl(var(--primary))' },
@@ -101,92 +100,57 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4 bg-white/60 backdrop-blur border-border/40 shadow-xl overflow-hidden">
-          <CardHeader className="border-b border-border/40 bg-accent/10">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-lg font-bold">{t('complianceOverview')}</CardTitle>
-                <CardDescription className="text-xs font-medium">{t('complianceDescription')}</CardDescription>
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-10">
+        <div className="lg:col-span-7 space-y-6">
+          <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl overflow-hidden">
+            <CardHeader className="border-b border-border/40 bg-accent/10">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg font-bold">{t('complianceOverview')}</CardTitle>
+                  <CardDescription className="text-xs font-medium">{t('complianceDescription')}</CardDescription>
+                </div>
               </div>
-              <Button variant="ghost" size="sm" className="text-xs font-bold h-8">Détails</Button>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-8 h-[350px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={frameworkData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 12, fontWeight: 500, fill: 'hsl(var(--muted-foreground))' }} 
-                />
-                <YAxis 
-                  unit="%" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} 
-                />
-                <Tooltip 
-                  cursor={{ fill: 'hsl(var(--accent))' }}
-                  contentStyle={{ 
-                    borderRadius: '12px', 
-                    border: 'none', 
-                    boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', 
-                    fontSize: '12px',
-                    fontWeight: 'bold'
-                  }}
-                />
-                <Bar dataKey="value" radius={[8, 8, 0, 0]} barSize={40}>
-                  {frameworkData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-        
-        <Card className="col-span-3 bg-white/60 backdrop-blur border-border/40 shadow-xl overflow-hidden relative">
-          <CardHeader className="border-b border-border/40 bg-accent/10">
-            <CardTitle className="text-lg font-bold">{t('maturityLevels')}</CardTitle>
-            <CardDescription className="text-xs font-medium">{t('maturityDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent className="h-[350px] flex items-center justify-center pt-8">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={maturityData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={70}
-                  outerRadius={100}
-                  paddingAngle={8}
-                  dataKey="value"
-                  stroke="none"
-                >
-                  {maturityData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '12px', 
-                    border: 'none', 
-                    boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                    fontSize: '12px',
-                    fontWeight: 'bold'
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="absolute text-center flex flex-col pointer-events-none">
-              <span className="text-3xl font-bold tracking-tighter">72%</span>
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Global</span>
-            </div>
-          </CardContent>
-        </Card>
+            </CardHeader>
+            <CardContent className="pt-8 h-[350px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={frameworkData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis 
+                    dataKey="name" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fontSize: 12, fontWeight: 500, fill: 'hsl(var(--muted-foreground))' }} 
+                  />
+                  <YAxis 
+                    unit="%" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} 
+                  />
+                  <Tooltip 
+                    cursor={{ fill: 'hsl(var(--accent))' }}
+                    contentStyle={{ 
+                      borderRadius: '12px', 
+                      border: 'none', 
+                      boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', 
+                      fontSize: '12px',
+                      fontWeight: 'bold'
+                    }}
+                  />
+                  <Bar dataKey="value" radius={[8, 8, 0, 0]} barSize={40}>
+                    {frameworkData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-3">
+          <ActivityFeed />
+        </div>
       </div>
     </AppLayout>
   );
