@@ -37,7 +37,7 @@ export const translations = {
     newIncident: 'Déclarer un incident',
     framework: 'Référentiel',
     status: 'État',
-    level: 'Niveau',
+    level: 'Tolluwaay',
     french: 'Français',
     wolof: 'Wolof',
     manageControls: 'Gérez et croisez vos contrôles de sécurité.',
@@ -122,6 +122,14 @@ export const translations = {
     profileStats: 'Statistiques de l\'utilisateur',
     auditLog: 'Journal des actions',
     filterAudit: 'Filtrer le journal...',
+    privacyTitle: 'Confidentialité & RGPD',
+    dataPortability: 'Portabilité des données',
+    requestDeletion: 'Demander la suppression',
+    exportMyData: 'Exporter mes données personnelles',
+    rightToBeForgotten: 'Droit à l\'oubli',
+    deletionWarning: 'Cette action est irréversible et supprimera tout votre historique.',
+    dataProtectionOfficer: 'Délégué à la Protection des Données',
+    contactDPO: 'Contacter le DPO',
   },
   wo: {
     appName: 'beet set',
@@ -243,6 +251,14 @@ export const translations = {
     profileStats: 'Saytu jëf yi',
     auditLog: 'Journal u jëf yi',
     filterAudit: 'Wër ci journal bi...',
+    privacyTitle: 'Sutura ak Karange',
+    dataPortability: 'Yóbbale data yi',
+    requestDeletion: 'Fattal ma sama compte',
+    exportMyData: 'Guéné sama data yi',
+    rightToBeForgotten: 'Sañ-sañ u fàtte',
+    deletionWarning: 'Lii mënul u daggat te dina fattal lepp li nga def.',
+    dataProtectionOfficer: 'Boroom saytu sutura bi',
+    contactDPO: 'Jokkook DPO bi',
   }
 };
 
