@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -17,15 +16,18 @@ import {
   PieChart,
   Pie
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
   const { t } = useLanguage();
 
   const frameworkData = [
-    { name: 'ISO 27002', value: 75, color: 'hsl(var(--chart-1))' },
-    { name: 'NIS2', value: 62, color: 'hsl(var(--chart-2))' },
-    { name: 'Cyfun', value: 88, color: 'hsl(var(--chart-3))' },
+    { name: 'ISO 27002', value: 75, color: 'hsl(var(--primary))' },
+    { name: 'NIS2', value: 62, color: 'hsl(var(--primary) / 0.6)' },
+    { name: 'Cyfun', value: 88, color: 'hsl(var(--primary) / 0.8)' },
   ];
 
   const maturityData = [
@@ -36,67 +38,92 @@ export default function DashboardPage() {
     { name: 'Niveau 5', value: 5 },
   ];
 
-  const COLORS = ['#36367D', '#4799EB', '#7C3AED', '#EC4899', '#10B981'];
+  const COLORS = ['#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe'];
 
   return (
     <AppLayout>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-4xl font-bold tracking-tight text-foreground">{t('welcome')}</h1>
+          <p className="text-muted-foreground text-lg">Voici l'état actuel de votre conformité et de votre sécurité.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Badge variant="outline" className="px-3 py-1 bg-white shadow-sm border-border/40 font-medium text-xs">
+            Dernier audit : il y a 3 jours
+          </Badge>
+          <Button size="sm" className="gap-2 shadow-lg shadow-primary/20 rounded-xl">
+            <ArrowUpRight className="size-4" />
+            Rapport complet
+          </Button>
+        </div>
+      </div>
+
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="hover:shadow-md transition-shadow bg-card/50">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">{t('complianceOverview')}</CardTitle>
-            <Shield className="size-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">78%</div>
-            <p className="text-xs text-muted-foreground">+2% depuis le mois dernier</p>
-          </CardContent>
-        </Card>
-        <Card className="hover:shadow-md transition-shadow bg-card/50">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">{t('activeIncidents')}</CardTitle>
-            <AlertCircle className="size-4 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">4</div>
-            <p className="text-xs text-muted-foreground">2 urgents, 2 en attente</p>
-          </CardContent>
-        </Card>
-        <Card className="hover:shadow-md transition-shadow bg-card/50">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">{t('auditReadiness')}</CardTitle>
-            <FileCheck className="size-4 text-accent" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Élevée</div>
-            <p className="text-xs text-muted-foreground">85% de documentation prête</p>
-          </CardContent>
-        </Card>
-        <Card className="hover:shadow-md transition-shadow bg-card/50">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">{t('maturityLevels')}</CardTitle>
-            <Target className="size-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Niveau 3</div>
-            <p className="text-xs text-muted-foreground">Objectif Niveau 4 au T4</p>
-          </CardContent>
-        </Card>
+        {[
+          { title: t('complianceOverview'), value: '78%', sub: '+2% vs mois dernier', icon: Shield, trend: 'up' },
+          { title: t('activeIncidents'), value: '4', sub: '2 urgents, 2 en attente', icon: AlertCircle, trend: 'down', color: 'text-destructive' },
+          { title: t('auditReadiness'), value: 'Élevée', sub: '85% de preuves prêtes', icon: FileCheck, trend: 'neutral', color: 'text-primary' },
+          { title: t('maturityLevels'), value: 'Niv. 3', sub: 'Objectif Niveau 4 (T4)', icon: Target, trend: 'up' },
+        ].map((item, idx) => (
+          <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+              <item.icon className="size-20" />
+            </div>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{item.title}</CardTitle>
+              <div className={cn("p-2 bg-accent/50 rounded-xl", item.color)}>
+                <item.icon className="size-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold tracking-tighter">{item.value}</div>
+              <div className="flex items-center gap-1.5 mt-2">
+                <TrendingUp className={cn("size-3", item.trend === 'up' ? "text-emerald-500" : "text-destructive")} />
+                <p className="text-xs font-medium text-muted-foreground">{item.sub}</p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4 bg-card/50">
-          <CardHeader>
-            <CardTitle>{t('complianceOverview')}</CardTitle>
-            <CardDescription>{t('complianceDescription')}</CardDescription>
+        <Card className="col-span-4 bg-white/60 backdrop-blur border-border/40 shadow-xl overflow-hidden">
+          <CardHeader className="border-b border-border/40 bg-accent/10">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-lg font-bold">{t('complianceOverview')}</CardTitle>
+                <CardDescription className="text-xs font-medium">{t('complianceDescription')}</CardDescription>
+              </div>
+              <Button variant="ghost" size="sm" className="text-xs font-bold h-8">Filtrer</Button>
+            </div>
           </CardHeader>
-          <CardContent className="h-[300px]">
+          <CardContent className="pt-8 h-[350px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={frameworkData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" />
-                <YAxis unit="%" />
-                <Tooltip />
-                <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+              <BarChart data={frameworkData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <XAxis 
+                  dataKey="name" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fontSize: 12, fontWeight: 500, fill: 'hsl(var(--muted-foreground))' }} 
+                />
+                <YAxis 
+                  unit="%" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} 
+                />
+                <Tooltip 
+                  cursor={{ fill: 'hsl(var(--accent))' }}
+                  contentStyle={{ 
+                    borderRadius: '12px', 
+                    border: 'none', 
+                    boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', 
+                    fontSize: '12px',
+                    fontWeight: 'bold'
+                  }}
+                />
+                <Bar dataKey="value" radius={[8, 8, 0, 0]} barSize={40}>
                   {frameworkData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
@@ -106,30 +133,43 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
         
-        <Card className="col-span-3 bg-card/50">
-          <CardHeader>
-            <CardTitle>{t('maturityLevels')}</CardTitle>
-            <CardDescription>{t('maturityDescription')}</CardDescription>
+        <Card className="col-span-3 bg-white/60 backdrop-blur border-border/40 shadow-xl overflow-hidden relative">
+          <CardHeader className="border-b border-border/40 bg-accent/10">
+            <CardTitle className="text-lg font-bold">{t('maturityLevels')}</CardTitle>
+            <CardDescription className="text-xs font-medium">{t('maturityDescription')}</CardDescription>
           </CardHeader>
-          <CardContent className="h-[300px] flex items-center justify-center">
+          <CardContent className="h-[350px] flex items-center justify-center pt-8">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={maturityData}
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
+                  innerRadius={70}
                   outerRadius={100}
-                  paddingAngle={5}
+                  paddingAngle={8}
                   dataKey="value"
+                  stroke="none"
                 >
                   {maturityData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip 
+                  contentStyle={{ 
+                    borderRadius: '12px', 
+                    border: 'none', 
+                    boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
+                    fontSize: '12px',
+                    fontWeight: 'bold'
+                  }}
+                />
               </PieChart>
             </ResponsiveContainer>
+            <div className="absolute text-center flex flex-col pointer-events-none">
+              <span className="text-3xl font-bold tracking-tighter">72%</span>
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Global</span>
+            </div>
           </CardContent>
         </Card>
       </div>

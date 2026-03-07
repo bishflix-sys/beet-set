@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -11,13 +10,15 @@ import {
   FileText, 
   Zap, 
   ClipboardList, 
-  Settings,
   Globe,
-  Menu,
-  ChevronRight
+  ChevronRight,
+  Search,
+  Bell,
+  User
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { 
   Sidebar, 
   SidebarContent, 
@@ -36,6 +37,7 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t, language, setLanguage } = useLanguage();
@@ -52,49 +54,57 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-background">
-        <Sidebar className="border-r border-border/50 bg-card">
-          <SidebarHeader className="p-4 border-b border-border/50">
-            <div className="flex items-center gap-2 px-2">
-              <div className="size-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-bold">
+      <div className="flex min-h-screen w-full bg-background overflow-hidden">
+        <Sidebar className="border-r border-border/40 bg-card/80 backdrop-blur-lg">
+          <SidebarHeader className="p-6 border-b border-border/40">
+            <div className="flex items-center gap-3">
+              <div className="size-9 bg-primary shadow-lg shadow-primary/30 rounded-xl flex items-center justify-center text-primary-foreground font-bold text-lg">
                 B
               </div>
-              <span className="text-xl font-headline font-bold text-primary tracking-tight">beet set</span>
+              <div className="flex flex-col">
+                <span className="text-lg font-headline font-bold text-foreground leading-none">beet set</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mt-1">GRC Platform</span>
+              </div>
             </div>
           </SidebarHeader>
-          <SidebarContent className="p-2">
-            <SidebarMenu>
+          <SidebarContent className="p-3 space-y-4">
+            <SidebarMenu className="gap-1">
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton 
                     asChild 
                     isActive={pathname === item.href}
                     tooltip={item.name}
-                    className="hover:bg-primary/5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
+                    className={cn(
+                      "transition-all duration-200 h-11 px-4 rounded-xl",
+                      pathname === item.href 
+                        ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90" 
+                        : "hover:bg-accent/50 text-muted-foreground hover:text-foreground"
+                    )}
                   >
-                    <Link href={item.href} className="flex items-center gap-3 py-6">
-                      <item.icon className="size-5" />
-                      <span className="font-medium">{item.name}</span>
+                    <Link href={item.href} className="flex items-center gap-3">
+                      <item.icon className={cn("size-5", pathname === item.href ? "text-primary-foreground" : "text-primary")} />
+                      <span className="font-semibold">{item.name}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarContent>
-          <SidebarFooter className="p-4 border-t border-border/50">
+          <SidebarFooter className="p-4 border-t border-border/40">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="w-full justify-start gap-3 px-2">
-                  <Globe className="size-5 text-muted-foreground" />
-                  <span className="flex-1 text-left">{t('language')}</span>
+                <Button variant="ghost" className="w-full justify-start gap-3 px-3 h-12 rounded-xl hover:bg-accent/50">
+                  <Globe className="size-5 text-primary" />
+                  <span className="flex-1 text-left font-medium">{t('language')}</span>
                   <ChevronRight className="size-4 text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={() => setLanguage('fr')} className={language === 'fr' ? 'bg-muted' : ''}>
+              <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-xl border-border/40">
+                <DropdownMenuItem onClick={() => setLanguage('fr')} className={cn("rounded-lg", language === 'fr' && 'bg-primary/10 text-primary')}>
                   {t('french')}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage('wo')} className={language === 'wo' ? 'bg-muted' : ''}>
+                <DropdownMenuItem onClick={() => setLanguage('wo')} className={cn("rounded-lg", language === 'wo' && 'bg-primary/10 text-primary')}>
                   {t('wolof')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -102,23 +112,37 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarFooter>
         </Sidebar>
 
-        <SidebarInset className="flex flex-col flex-1">
-          <header className="h-16 border-b border-border/50 bg-card/50 backdrop-blur-sm flex items-center justify-between px-6 sticky top-0 z-40">
-            <div className="flex items-center gap-4">
-              <SidebarTrigger />
-              <div className="h-6 w-px bg-border/50 mx-2" />
-              <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-widest">
-                {navItems.find(i => i.href === pathname)?.name || t('welcome')}
-              </h2>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="size-8 bg-muted rounded-full flex items-center justify-center text-xs font-bold">
-                JD
+        <SidebarInset className="flex flex-col flex-1 bg-background/50 relative">
+          <header className="h-20 border-b border-border/40 bg-white/40 backdrop-blur-md flex items-center justify-between px-8 sticky top-0 z-40">
+            <div className="flex items-center gap-6 flex-1">
+              <SidebarTrigger className="hover:bg-accent/50 rounded-lg p-2" />
+              <div className="hidden md:flex items-center relative w-96 max-w-full">
+                <Search className="absolute left-3 size-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Rechercher partout..." 
+                  className="pl-10 bg-accent/30 border-none focus-visible:ring-primary/30 rounded-xl h-10 w-full" 
+                />
               </div>
             </div>
+            <div className="flex items-center gap-3">
+              <Button variant="ghost" size="icon" className="relative rounded-xl hover:bg-accent/50 h-10 w-10">
+                <Bell className="size-5 text-muted-foreground" />
+                <span className="absolute top-2.5 right-2.5 size-2 bg-destructive rounded-full border-2 border-white" />
+              </Button>
+              <div className="h-6 w-px bg-border/40 mx-2" />
+              <Button variant="ghost" className="gap-3 pl-1 pr-3 rounded-xl hover:bg-accent/50 h-10">
+                <div className="size-8 bg-primary/10 rounded-lg flex items-center justify-center text-primary text-xs font-bold border border-primary/20">
+                  JD
+                </div>
+                <div className="hidden sm:flex flex-col items-start leading-tight">
+                  <span className="text-sm font-semibold text-foreground">John Doe</span>
+                  <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">Administrateur</span>
+                </div>
+              </Button>
+            </div>
           </header>
-          <main className="flex-1 overflow-y-auto p-6 lg:p-10">
-            <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+          <main className="flex-1 overflow-y-auto">
+            <div className="max-w-[1400px] mx-auto p-8 lg:p-12 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
               {children}
             </div>
           </main>
