@@ -1,23 +1,53 @@
-
 "use client";
 
 import React from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Plus, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
-
-const MOCK_INCIDENTS = [
-  { id: 'INC-2024-001', date: '2024-03-12', title: 'Attaque DDoS sur le portail web', severity: 'Critique', status: 'En cours', reportedBy: 'Centre Ops' },
-  { id: 'INC-2024-002', date: '2024-03-10', title: 'Ordinateur portable chiffré perdu', severity: 'Moyen', status: 'Résolu', reportedBy: 'Commercial' },
-  { id: 'INC-2024-003', date: '2024-03-08', title: 'Connexion suspecte depuis l\'étranger', severity: 'Élevé', status: 'En analyse', reportedBy: 'Alerte auto' },
-];
+import { useToast } from '@/hooks/use-toast';
 
 export default function IncidentsPage() {
   const { t } = useLanguage();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
+  const { data: incidents, loading } = useCollection(incidentsQuery);
+
+  const handleAddIncident = () => {
+    if (!firestore) return;
+    
+    const newIncident = {
+      title: "Nouvel incident détecté",
+      date: new Date().toISOString().split('T')[0],
+      severity: "Moyen",
+      status: "En cours",
+      reportedBy: "Système",
+      createdAt: serverTimestamp(),
+    };
+
+    const docRef = collection(firestore, 'incidents');
+    addDoc(docRef, newIncident)
+      .then(() => {
+        toast({ title: "Incident déclaré", description: "L'incident a été ajouté au journal." });
+      })
+      .catch(async (err) => {
+        const permsError = new FirestorePermissionError({
+          path: 'incidents',
+          operation: 'create',
+          requestResourceData: newIncident,
+        });
+        errorEmitter.emit('permission-error', permsError);
+      });
+  };
 
   return (
     <AppLayout>
@@ -26,7 +56,7 @@ export default function IncidentsPage() {
           <h1 className="text-3xl font-headline font-bold text-primary">{t('incidents')}</h1>
           <p className="text-muted-foreground">{t('incidentLogDescription')}</p>
         </div>
-        <Button className="gap-2 bg-destructive hover:bg-destructive/90 text-white">
+        <Button onClick={handleAddIncident} className="gap-2 bg-destructive hover:bg-destructive/90 text-white">
           <Plus className="size-4" />
           {t('newIncident')}
         </Button>
@@ -41,8 +71,8 @@ export default function IncidentsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">2</div>
-            <p className="text-xs text-muted-foreground">Nécessitant une notification NIS2 immédiate</p>
+            <div className="text-3xl font-bold">{incidents?.filter(i => i.severity === 'Critique' || i.severity === 'Élevé').length || 0}</div>
+            <p className="text-xs text-muted-foreground">Nécessitant une notification immédiate</p>
           </CardContent>
         </Card>
         <Card className="bg-accent/5 border-accent/20">
@@ -65,7 +95,7 @@ export default function IncidentsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">12</div>
+            <div className="text-3xl font-bold">{incidents?.filter(i => i.status === 'Résolu').length || 0}</div>
             <p className="text-xs text-muted-foreground">Rapports post-incident complétés</p>
           </CardContent>
         </Card>
@@ -80,7 +110,6 @@ export default function IncidentsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>ID Incident</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>{t('description')}</TableHead>
                 <TableHead>Sévérité</TableHead>
@@ -89,9 +118,10 @@ export default function IncidentsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {MOCK_INCIDENTS.map((inc) => (
+              {loading ? (
+                <TableRow><TableCell colSpan={5} className="text-center py-8">Chargement...</TableCell></TableRow>
+              ) : incidents?.map((inc) => (
                 <TableRow key={inc.id}>
-                  <TableCell className="font-mono text-xs font-bold">{inc.id}</TableCell>
                   <TableCell className="text-sm">{inc.date}</TableCell>
                   <TableCell className="font-medium">{inc.title}</TableCell>
                   <TableCell>

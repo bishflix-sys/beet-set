@@ -3,6 +3,8 @@
 import React from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
   BarChart, 
@@ -23,9 +25,22 @@ import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
   const { t } = useLanguage();
+  const firestore = useFirestore();
+
+  // Requêtes mémoïsées pour la performance
+  const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
+  const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
+  const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
+
+  const { data: incidents } = useCollection(incidentsQuery);
+  const { data: controls } = useCollection(controlsQuery);
+  const { data: risks } = useCollection(risksQuery);
+
+  const activeIncidentsCount = incidents?.filter(i => i.status !== 'Résolu').length || 0;
+  const complianceRate = controls ? Math.round((controls.filter(c => c.status === 'Conforme').length / controls.length) * 100) || 0 : 75;
 
   const frameworkData = [
-    { name: 'ISO 27002', value: 75, color: 'hsl(var(--primary))' },
+    { name: 'ISO 27002', value: complianceRate, color: 'hsl(var(--primary))' },
     { name: 'NIS2', value: 62, color: 'hsl(var(--primary) / 0.6)' },
     { name: 'Cyfun', value: 88, color: 'hsl(var(--primary) / 0.8)' },
   ];
@@ -49,7 +64,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="px-3 py-1 bg-white shadow-sm border-border/40 font-medium text-xs">
-            Dernier audit : il y a 3 jours
+            Audit en temps réel
           </Badge>
           <Button size="sm" className="gap-2 shadow-lg shadow-primary/20 rounded-xl">
             <ArrowUpRight className="size-4" />
@@ -60,9 +75,9 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: t('complianceOverview'), value: '78%', sub: '+2% vs mois dernier', icon: Shield, trend: 'up' },
-          { title: t('activeIncidents'), value: '4', sub: '2 urgents, 2 en attente', icon: AlertCircle, trend: 'down', color: 'text-destructive' },
-          { title: t('auditReadiness'), value: 'Élevée', sub: '85% de preuves prêtes', icon: FileCheck, trend: 'neutral', color: 'text-primary' },
+          { title: t('complianceOverview'), value: `${complianceRate}%`, sub: '+2% vs mois dernier', icon: Shield, trend: 'up' },
+          { title: t('activeIncidents'), value: activeIncidentsCount.toString(), sub: 'Nécessitant attention', icon: AlertCircle, trend: activeIncidentsCount > 0 ? 'down' : 'up', color: activeIncidentsCount > 0 ? 'text-destructive' : 'text-emerald-500' },
+          { title: t('auditReadiness'), value: 'Élevée', sub: `${controls?.length || 0} contrôles suivis`, icon: FileCheck, trend: 'neutral', color: 'text-primary' },
           { title: t('maturityLevels'), value: 'Niv. 3', sub: 'Objectif Niveau 4 (T4)', icon: Target, trend: 'up' },
         ].map((item, idx) => (
           <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative">
@@ -94,7 +109,7 @@ export default function DashboardPage() {
                 <CardTitle className="text-lg font-bold">{t('complianceOverview')}</CardTitle>
                 <CardDescription className="text-xs font-medium">{t('complianceDescription')}</CardDescription>
               </div>
-              <Button variant="ghost" size="sm" className="text-xs font-bold h-8">Filtrer</Button>
+              <Button variant="ghost" size="sm" className="text-xs font-bold h-8">Détails</Button>
             </div>
           </CardHeader>
           <CardContent className="pt-8 h-[350px]">

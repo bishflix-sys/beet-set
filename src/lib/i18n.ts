@@ -14,6 +14,11 @@ export const translations = {
     navCompliance: 'Gouvernance & Conformité',
     navOperations: 'Opérations & Risques',
     logout: 'Déconnexion',
+    login: 'Connexion',
+    email: 'Email',
+    password: 'Mot de passe',
+    signIn: 'Se connecter',
+    noAccount: "Pas de compte ?",
     profile: 'Mon Profil',
     complianceOverview: 'État de Conformité',
     auditReadiness: 'Prêt pour l\'Audit',
@@ -74,6 +79,8 @@ export const translations = {
     treatment: 'Traitement',
     addAsset: 'Ajouter un actif',
     assessRisk: 'Nouveau risque',
+    authError: "Erreur d'authentification",
+    loginSuccess: "Connexion réussie",
   },
   wo: {
     appName: 'beet set',
@@ -88,6 +95,11 @@ export const translations = {
     navCompliance: 'Yoon ak Sëñ',
     navOperations: 'Liggeey ak Lor',
     logout: 'Génn',
+    login: 'Ubbi bunt bi',
+    email: 'Email',
+    password: 'Baat u dënnu',
+    signIn: 'Duggu',
+    noAccount: "Amulo compte ?",
     profile: 'Sama jëmm',
     complianceOverview: 'Natt gi ak Yoon yi',
     auditReadiness: 'Wàllu Saytu',
@@ -148,6 +160,8 @@ export const translations = {
     treatment: 'Faj bi',
     addAsset: 'Yokku alal',
     assessRisk: 'Natt gaax-gaax',
+    authError: "Njuumte ci ubbi bunt bi",
+    loginSuccess: "Duggu nga ak jàmm",
   }
 };
 

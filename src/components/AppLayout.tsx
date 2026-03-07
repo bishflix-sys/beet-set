@@ -1,8 +1,9 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { signOut } from 'firebase/auth';
 import { 
   LayoutDashboard, 
   ShieldCheck, 
@@ -19,6 +20,7 @@ import {
   UserCircle
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
+import { useAuth, useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -48,7 +50,31 @@ import { cn } from '@/lib/utils';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t, language, setLanguage } = useLanguage();
+  const { auth } = useAuth();
+  const { user, loading } = useUser();
   const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user && pathname !== '/login') {
+      router.push('/login');
+    }
+  }, [user, loading, pathname, router]);
+
+  const handleLogout = async () => {
+    if (auth) {
+      await signOut(auth);
+      router.push('/login');
+    }
+  };
+
+  if (loading) return (
+    <div className="h-screen flex items-center justify-center">
+      <div className="animate-pulse size-12 bg-primary/20 rounded-2xl" />
+    </div>
+  );
+
+  if (!user && pathname !== '/login') return null;
 
   const menuGroups = [
     {
@@ -170,10 +196,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="gap-3 pl-1 pr-3 rounded-xl hover:bg-accent/50 h-10">
                     <div className="size-8 bg-primary/10 rounded-lg flex items-center justify-center text-primary text-xs font-bold border border-primary/20">
-                      JD
+                      {user?.email?.substring(0, 2).toUpperCase() || 'JD'}
                     </div>
                     <div className="hidden sm:flex flex-col items-start leading-tight">
-                      <span className="text-sm font-semibold text-foreground">John Doe</span>
+                      <span className="text-sm font-semibold text-foreground truncate max-w-[120px]">{user?.email || 'John Doe'}</span>
                       <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">Administrateur</span>
                     </div>
                   </Button>
@@ -190,7 +216,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     {t('settings')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="rounded-lg gap-2 cursor-pointer text-destructive focus:text-destructive">
+                  <DropdownMenuItem onClick={handleLogout} className="rounded-lg gap-2 cursor-pointer text-destructive focus:text-destructive">
                     <LogOut className="size-4" />
                     {t('logout')}
                   </DropdownMenuItem>
