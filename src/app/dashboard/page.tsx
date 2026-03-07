@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -31,18 +30,22 @@ export default function DashboardPage() {
 
   const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
+  const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
   const activeIncidentsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu')) : null, [firestore]);
 
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
+  const { data: risks } = useCollection(risksQuery);
   const { data: activeIncidents } = useCollection(activeIncidentsQuery);
 
-  const complianceRate = controls ? Math.round((controls.filter((c: any) => c.status === 'Conforme').length / (controls.length || 1)) * 100) || 0 : 75;
+  const complianceRate = controls && controls.length > 0 
+    ? Math.round((controls.filter((c: any) => c.status === 'Conforme').length / controls.length) * 100) 
+    : 0;
 
   const frameworkData = [
     { name: 'ISO 27001', value: 85, color: 'hsl(var(--primary))' },
     { name: 'ISO 27002', value: complianceRate, color: 'hsl(var(--primary) / 0.6)' },
-    { name: 'ISO 27005', value: 92, color: 'hsl(var(--primary) / 0.8)' },
+    { name: 'ISO 27005', value: risks && risks.length > 0 ? 92 : 0, color: 'hsl(var(--primary) / 0.8)' },
   ];
 
   return (
@@ -67,8 +70,8 @@ export default function DashboardPage() {
         {[
           { title: t('complianceOverview'), value: `${complianceRate}%`, sub: 'ISO 27002 Standard', icon: ShieldCheck, trend: 'up' },
           { title: t('activeIncidents'), value: activeIncidents?.length.toString() || '0', sub: 'Nécessitant attention', icon: AlertCircle, trend: (activeIncidents?.length || 0) > 0 ? 'down' : 'up', color: (activeIncidents?.length || 0) > 0 ? 'text-destructive' : 'text-emerald-500' },
-          { title: t('auditReadiness'), value: 'Élevée', sub: 'ISO 27001 Requirements', icon: FileCheck, trend: 'neutral', color: 'text-primary' },
-          { title: t('maturityLevels'), value: 'Niv. 3', sub: 'Objectif Niveau 4 (ISO 27005)', icon: Target, trend: 'up' },
+          { title: t('auditReadiness'), value: complianceRate > 50 ? 'Élevée' : 'Faible', sub: 'ISO 27001 Requirements', icon: FileCheck, trend: 'neutral', color: 'text-primary' },
+          { title: t('maturityLevels'), value: `Niv. ${complianceRate > 70 ? '4' : '3'}`, sub: 'Objectif Niveau 5', icon: Target, trend: 'up' },
         ].map((item, idx) => (
           <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">

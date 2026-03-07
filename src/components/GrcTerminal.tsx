@@ -19,7 +19,26 @@ const DEMO_CONTROLS = [
   { framework: 'ISO 27002', controlId: '5.7', description: 'Renseignements sur les menaces', status: 'En cours' },
   { framework: 'ISO 27002', controlId: '5.15', description: 'Contrôle d\'accès', status: 'Non conforme' },
   { framework: 'ISO 27002', controlId: '8.10', description: 'Suppression des informations', status: 'Conforme' },
-  { framework: 'ISO 27002', controlId: '8.24', description: 'Utilisation de services de cryptographie', status: 'N/A' },
+];
+
+const DEMO_ASSETS = [
+  { name: 'Base de données clients', type: 'Données', criticality: 'Critique', owner: 'DSI' },
+  { name: 'Serveur de messagerie', type: 'Infrastructure', criticality: 'Élevée', owner: 'Admin Réseau' },
+];
+
+const DEMO_RISKS = [
+  { scenario: 'Fuite de données via injection SQL', threat: 'Cyber-attaque externe', likelihood: 3, impact: 5, score: 15, treatment: 'Atténuer', assetName: 'Base de données clients' },
+  { scenario: 'Panne prolongée du service email', threat: 'Défaillance matérielle', likelihood: 2, impact: 4, score: 8, treatment: 'Transférer', assetName: 'Serveur de messagerie' },
+];
+
+const DEMO_INCIDENTS = [
+  { title: "Tentative d'intrusion Brute Force", date: '2024-03-15', severity: 'Élevé', status: 'Résolu', reportedBy: 'SOC', description: 'Attaque sur le portail VPN.' },
+  { title: "Détection de Ransomware (Test)", date: '2024-03-20', severity: 'Critique', status: 'En cours', reportedBy: 'Endpoint Security', description: 'Simulation de cryptage sur un poste de travail isolé.' },
+];
+
+const DEMO_POLICIES = [
+  { title: 'Politique de Sécurité du Système d\'Information (PSSI)', version: 'v2.1', status: 'Approuvé', lastReview: '2024-01-10' },
+  { title: 'Charte Informatique Utilisateurs', version: 'v1.0', status: 'En révision', lastReview: '2024-02-15' },
 ];
 
 export function GrcTerminal() {
@@ -76,15 +95,21 @@ export function GrcTerminal() {
       return;
     } else if (cmd.startsWith('/seed')) {
       if (firestore) {
-        newLines.push({ type: 'output', text: 'Importation des contrôles ISO 27002...' });
-        for (const ctrl of DEMO_CONTROLS) {
-          addDoc(collection(firestore, 'controls'), {
-            ...ctrl,
-            lastUpdated: new Date().toISOString()
-          });
-        }
-        newLines.push({ type: 'output', text: 'Success: Catalogue ISO injecté.' });
-        logActivity('Seeding Base', 'Importation initiale du catalogue.');
+        newLines.push({ type: 'output', text: 'Initialisation de l\'environnement ISO 27001/27002/27005...' });
+        
+        // Seed Controls
+        DEMO_CONTROLS.forEach(c => addDoc(collection(firestore, 'controls'), { ...c, lastUpdated: new Date().toISOString() }));
+        // Seed Assets
+        DEMO_ASSETS.forEach(a => addDoc(collection(firestore, 'assets'), { ...a, createdAt: serverTimestamp() }));
+        // Seed Risks
+        DEMO_RISKS.forEach(r => addDoc(collection(firestore, 'risks'), { ...r, createdAt: serverTimestamp() }));
+        // Seed Incidents
+        DEMO_INCIDENTS.forEach(i => addDoc(collection(firestore, 'incidents'), { ...i, createdAt: serverTimestamp() }));
+        // Seed Policies
+        DEMO_POLICIES.forEach(p => addDoc(collection(firestore, 'policies'), { ...p, createdAt: serverTimestamp() }));
+
+        newLines.push({ type: 'output', text: 'Success: Environnement de démo complet injecté.' });
+        logActivity('Seeding Base', 'Importation initiale de l\'écosystème GRC.');
       }
     } else if (cmd.startsWith('/incident')) {
       const title = cmd.replace('/incident', '').trim() || 'Incident via Terminal';

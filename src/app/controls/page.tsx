@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -11,10 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Sparkles, Plus, Search, Link as LinkIcon, ExternalLink, Loader2 } from 'lucide-react';
+import { Sparkles, Plus, Search, Link as LinkIcon, ExternalLink, Loader2, GitCompare } from 'lucide-react';
 import { suggestControlMappings, SuggestControlMappingsOutput } from '@/ai/flows/ai-control-mapping';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/firebase';
@@ -28,6 +27,7 @@ export default function ControlsPage() {
   const [loadingAi, setLoadingAi] = useState(false);
   const [loadingWrite, setLoadingWrite] = useState(false);
   const [mappings, setMappings] = useState<SuggestControlMappingsOutput | null>(null);
+  const [isMappingDialogOpen, setIsMappingDialogOpen] = useState(false);
   const [selectedControl, setSelectedControl] = useState<any>(null);
   const [isEvidenceDialogOpen, setIsEvidenceDialogOpen] = useState(false);
 
@@ -47,7 +47,10 @@ export default function ControlsPage() {
   };
 
   const handleSuggestMappings = async () => {
-    if (!controls) return;
+    if (!controls || controls.length === 0) {
+      toast({ variant: "destructive", title: "Données insuffisantes", description: "Veuillez d'abord initialiser les contrôles via le terminal (/seed)." });
+      return;
+    }
     setLoadingAi(true);
     try {
       const input = {
@@ -59,6 +62,7 @@ export default function ControlsPage() {
       };
       const result = await suggestControlMappings(input);
       setMappings(result);
+      setIsMappingDialogOpen(true);
       toast({ title: "Analyse terminée", description: `${result.mappings.length} correspondances identifiées.` });
       logActivity('Analyse IA', `Analyse sémantique effectuée sur ${controls.length} contrôles.`);
     } catch (error) {
@@ -159,6 +163,13 @@ export default function ControlsPage() {
                   </TableCell>
                 </TableRow>
               ))}
+              {!loading && (!controls || controls.length === 0) && (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-10 italic text-muted-foreground">
+                    Aucun contrôle trouvé. Utilisez /seed dans le terminal pour commencer.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -188,6 +199,39 @@ export default function ControlsPage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isMappingDialogOpen} onOpenChange={setIsMappingDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <GitCompare className="size-5 text-primary" />
+              {t('aiSuggestedMappings')}
+            </DialogTitle>
+            <DialogDescription>{t('crossReferencesIdentified')}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 mt-4">
+            {mappings?.mappings.map((mapping, idx) => (
+              <div key={idx} className="p-4 rounded-xl border border-border/50 bg-accent/5 space-y-2">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{mapping.control1.framework}</span>
+                    <Badge className="w-fit">{mapping.control1.controlId}</Badge>
+                  </div>
+                  <GitCompare className="size-4 text-primary shrink-0" />
+                  <div className="flex flex-col gap-1 items-end">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{mapping.control2.framework}</span>
+                    <Badge variant="outline" className="w-fit">{mapping.control2.controlId}</Badge>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground italic bg-white/50 p-2 rounded">{mapping.reasoning}</p>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setIsMappingDialogOpen(false)}>{t('cancel')}</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </AppLayout>
