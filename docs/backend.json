@@ -1,0 +1,63 @@
+
+{
+  "entities": {
+    "Control": {
+      "title": "Contrôle de Sécurité",
+      "description": "Un contrôle de sécurité provenant d'un référentiel (ISO, NIS2, etc.)",
+      "type": "object",
+      "properties": {
+        "framework": { "type": "string", "enum": ["ISO 27002", "NIS2", "Cyfun"] },
+        "controlId": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["Conforme", "Non conforme", "En cours", "N/A"] },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["framework", "controlId", "description", "status"]
+    },
+    "Incident": {
+      "title": "Incident de Sécurité",
+      "description": "Un événement de sécurité signalé dans le journal.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "severity": { "type": "string", "enum": ["Critique", "Élevé", "Moyen", "Faible"] },
+        "status": { "type": "string", "enum": ["En cours", "En analyse", "Résolu"] },
+        "reportedBy": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["title", "date", "severity", "status"]
+    },
+    "Risk": {
+      "title": "Risque",
+      "description": "Une évaluation de risque sur un actif.",
+      "type": "object",
+      "properties": {
+        "scenario": { "type": "string" },
+        "threat": { "type": "string" },
+        "likelihood": { "type": "number" },
+        "impact": { "type": "number" },
+        "score": { "type": "number" },
+        "treatment": { "type": "string", "enum": ["Atténuer", "Accepter", "Transférer", "Éviter"] }
+      },
+      "required": ["scenario", "threat", "score", "treatment"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/controls/{controlId}": {
+      "schema": "Control",
+      "description": "Collection des contrôles de sécurité."
+    },
+    "/incidents/{incidentId}": {
+      "schema": "Incident",
+      "description": "Journal des incidents de sécurité."
+    },
+    "/risks/{riskId}": {
+      "schema": "Risk",
+      "description": "Registre des risques identifiés."
+    }
+  }
+}
