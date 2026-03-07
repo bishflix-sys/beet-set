@@ -14,7 +14,9 @@ import {
   ChevronRight,
   Search,
   Bell,
-  User
+  Settings,
+  LogOut,
+  UserCircle
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { Button } from '@/components/ui/button';
@@ -29,13 +31,18 @@ import {
   SidebarMenuButton, 
   SidebarProvider,
   SidebarInset,
-  SidebarTrigger
+  SidebarTrigger,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent
 } from '@/components/ui/sidebar';
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
-  DropdownMenuTrigger 
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
@@ -43,13 +50,28 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t, language, setLanguage } = useLanguage();
   const pathname = usePathname();
 
-  const navItems = [
-    { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
-    { name: t('controls'), href: '/controls', icon: ShieldCheck },
-    { name: t('risks'), href: '/risks', icon: AlertTriangle },
-    { name: t('policies'), href: '/policies', icon: FileText },
-    { name: t('incidents'), href: '/incidents', icon: Zap },
-    { name: t('cyfun'), href: '/cyfun', icon: ClipboardList },
+  const menuGroups = [
+    {
+      label: t('navGeneral'),
+      items: [
+        { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
+      ]
+    },
+    {
+      label: t('navCompliance'),
+      items: [
+        { name: t('controls'), href: '/controls', icon: ShieldCheck },
+        { name: t('policies'), href: '/policies', icon: FileText },
+        { name: t('cyfun'), href: '/cyfun', icon: ClipboardList },
+      ]
+    },
+    {
+      label: t('navOperations'),
+      items: [
+        { name: t('risks'), href: '/risks', icon: AlertTriangle },
+        { name: t('incidents'), href: '/incidents', icon: Zap },
+      ]
+    }
   ];
 
   return (
@@ -67,31 +89,40 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </SidebarHeader>
-          <SidebarContent className="p-3 space-y-4">
-            <SidebarMenu className="gap-1">
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={pathname === item.href}
-                    tooltip={item.name}
-                    className={cn(
-                      "transition-all duration-200 h-11 px-4 rounded-xl",
-                      pathname === item.href 
-                        ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90" 
-                        : "hover:bg-accent/50 text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <Link href={item.href} className="flex items-center gap-3">
-                      <item.icon className={cn("size-5", pathname === item.href ? "text-primary-foreground" : "text-primary")} />
-                      <span className="font-semibold">{item.name}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+          <SidebarContent className="p-3">
+            {menuGroups.map((group, groupIdx) => (
+              <SidebarGroup key={groupIdx} className="mb-4">
+                <SidebarGroupLabel className="px-4 text-xs font-bold text-muted-foreground/60 uppercase tracking-widest mb-2">
+                  {group.label}
+                </SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu className="gap-1">
+                    {group.items.map((item) => (
+                      <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton 
+                          asChild 
+                          isActive={pathname === item.href}
+                          tooltip={item.name}
+                          className={cn(
+                            "transition-all duration-200 h-11 px-4 rounded-xl",
+                            pathname === item.href 
+                              ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90" 
+                              : "hover:bg-accent/50 text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          <Link href={item.href} className="flex items-center gap-3">
+                            <item.icon className={cn("size-5", pathname === item.href ? "text-primary-foreground" : "text-primary")} />
+                            <span className="font-semibold">{item.name}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            ))}
           </SidebarContent>
-          <SidebarFooter className="p-4 border-t border-border/40">
+          <SidebarFooter className="p-4 border-t border-border/40 space-y-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="w-full justify-start gap-3 px-3 h-12 rounded-xl hover:bg-accent/50">
@@ -109,6 +140,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+
+            <Button variant="ghost" className="w-full justify-start gap-3 px-3 h-12 rounded-xl hover:bg-accent/50 text-muted-foreground hover:text-foreground">
+              <Settings className="size-5 text-primary" />
+              <span className="font-medium">{t('settings')}</span>
+            </Button>
           </SidebarFooter>
         </Sidebar>
 
@@ -130,15 +166,36 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <span className="absolute top-2.5 right-2.5 size-2 bg-destructive rounded-full border-2 border-white" />
               </Button>
               <div className="h-6 w-px bg-border/40 mx-2" />
-              <Button variant="ghost" className="gap-3 pl-1 pr-3 rounded-xl hover:bg-accent/50 h-10">
-                <div className="size-8 bg-primary/10 rounded-lg flex items-center justify-center text-primary text-xs font-bold border border-primary/20">
-                  JD
-                </div>
-                <div className="hidden sm:flex flex-col items-start leading-tight">
-                  <span className="text-sm font-semibold text-foreground">John Doe</span>
-                  <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">Administrateur</span>
-                </div>
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="gap-3 pl-1 pr-3 rounded-xl hover:bg-accent/50 h-10">
+                    <div className="size-8 bg-primary/10 rounded-lg flex items-center justify-center text-primary text-xs font-bold border border-primary/20">
+                      JD
+                    </div>
+                    <div className="hidden sm:flex flex-col items-start leading-tight">
+                      <span className="text-sm font-semibold text-foreground">John Doe</span>
+                      <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">Administrateur</span>
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 rounded-xl shadow-xl border-border/40">
+                  <DropdownMenuLabel>{t('profile')}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="rounded-lg gap-2 cursor-pointer">
+                    <UserCircle className="size-4" />
+                    {t('profile')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="rounded-lg gap-2 cursor-pointer">
+                    <Settings className="size-4" />
+                    {t('settings')}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="rounded-lg gap-2 cursor-pointer text-destructive focus:text-destructive">
+                    <LogOut className="size-4" />
+                    {t('logout')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </header>
           <main className="flex-1 overflow-y-auto">
