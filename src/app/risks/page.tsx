@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -112,6 +113,8 @@ export default function RisksPage() {
     const formData = new FormData(e.currentTarget);
     const likelihood = parseInt(formData.get('likelihood') as string);
     const impact = parseInt(formData.get('impact') as string);
+    const assetId = formData.get('assetId') as string;
+    const asset = assets?.find(a => a.id === assetId);
     
     const riskData = {
       scenario: formData.get('scenario') as string,
@@ -120,6 +123,8 @@ export default function RisksPage() {
       impact,
       score: likelihood * impact,
       treatment: formData.get('treatment') as string,
+      assetId: assetId,
+      assetName: asset?.name || 'N/A',
       createdAt: serverTimestamp(),
     };
 
@@ -286,6 +291,19 @@ export default function RisksPage() {
                       </DialogHeader>
                       <div className="grid gap-4 py-4">
                         <div className="space-y-2">
+                          <Label htmlFor="assetId">{t('businessAssets')}</Label>
+                          <Select name="assetId" required>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choisir un actif..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {assets?.map(asset => (
+                                <SelectItem key={asset.id} value={asset.id}>{asset.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
                           <Label htmlFor="scenario">{t('scenario')}</Label>
                           <Input id="scenario" name="scenario" required />
                         </div>
@@ -334,8 +352,8 @@ export default function RisksPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>{t('businessAssets')}</TableHead>
                     <TableHead>{t('scenario')}</TableHead>
-                    <TableHead>{t('threat')}</TableHead>
                     <TableHead>V x I</TableHead>
                     <TableHead>{t('score')}</TableHead>
                     <TableHead className="text-right">{t('actions')}</TableHead>
@@ -346,8 +364,8 @@ export default function RisksPage() {
                     <TableRow><TableCell colSpan={5} className="text-center py-10"><Loader2 className="size-6 animate-spin mx-auto text-muted-foreground" /></TableCell></TableRow>
                   ) : risks?.map((risk: any) => (
                     <TableRow key={risk.id}>
+                      <TableCell className="font-bold text-xs">{risk.assetName}</TableCell>
                       <TableCell className="font-medium">{risk.scenario}</TableCell>
-                      <TableCell>{risk.threat}</TableCell>
                       <TableCell className="text-sm font-mono">{risk.likelihood} x {risk.impact}</TableCell>
                       <TableCell>
                         <div className={`size-8 rounded-full flex items-center justify-center font-bold text-white ${risk.score >= 15 ? 'bg-destructive' : risk.score >= 8 ? 'bg-orange-400' : 'bg-emerald-500'}`}>

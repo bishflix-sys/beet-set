@@ -40,7 +40,9 @@
         "likelihood": { "type": "number" },
         "impact": { "type": "number" },
         "score": { "type": "number" },
-        "treatment": { "type": "string", "enum": ["Atténuer", "Accepter", "Transférer", "Éviter"] }
+        "treatment": { "type": "string", "enum": ["Atténuer", "Accepter", "Transférer", "Éviter"] },
+        "assetId": { "type": "string" },
+        "assetName": { "type": "string" }
       },
       "required": ["scenario", "threat", "score", "treatment"]
     },
@@ -55,6 +57,19 @@
         "owner": { "type": "string" }
       },
       "required": ["name", "type", "criticality", "owner"]
+    },
+    "Policy": {
+      "title": "Politique",
+      "description": "Un document de gouvernance ou de sécurité.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "version": { "type": "string" },
+        "status": { "type": "string", "enum": ["Brouillon", "En révision", "Approuvé"] },
+        "lastReview": { "type": "string", "format": "date" },
+        "owner": { "type": "string" }
+      },
+      "required": ["title", "version", "status"]
     },
     "Activity": {
       "title": "Activité Utilisateur",
@@ -90,6 +105,10 @@
     "/assets/{assetId}": {
       "schema": "Asset",
       "description": "Inventaire des actifs critiques."
+    },
+    "/policies/{policyId}": {
+      "schema": "Policy",
+      "description": "Registre des politiques de sécurité."
     },
     "/activities/{activityId}": {
       "schema": "Activity",

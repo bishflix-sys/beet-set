@@ -15,9 +15,17 @@ interface TerminalLine {
   text: string;
 }
 
+const DEMO_CONTROLS = [
+  { framework: 'ISO 27002', controlId: '5.1', description: 'Politiques de sécurité de l\'information', status: 'Conforme' },
+  { framework: 'ISO 27002', controlId: '5.7', description: 'Renseignements sur les menaces', status: 'En cours' },
+  { framework: 'ISO 27002', controlId: '5.15', description: 'Contrôle d\'accès', status: 'Non conforme' },
+  { framework: 'ISO 27002', controlId: '8.10', description: 'Suppression des informations', status: 'Conforme' },
+  { framework: 'ISO 27002', controlId: '8.24', description: 'Utilisation de services de cryptographie', status: 'N/A' },
+];
+
 export function GrcTerminal() {
   const { t } = useLanguage();
-  const { firestore } = useFirestore();
+  const firestore = useFirestore();
   const { auth } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -53,15 +61,26 @@ export function GrcTerminal() {
     const cmd = input.trim();
     const newLines: TerminalLine[] = [...history, { type: 'input', text: cmd }];
     
-    // Logic for commands
     if (cmd.startsWith('/help')) {
-      newLines.push({ type: 'output', text: t('helpCommand') });
+      newLines.push({ type: 'output', text: 'Commandes : /help, /status, /clear, /incident [titre], /seed' });
     } else if (cmd.startsWith('/status')) {
-      newLines.push({ type: 'output', text: t('statusCommand') });
+      newLines.push({ type: 'output', text: 'Système opérationnel. Audit en temps réel actif.' });
     } else if (cmd.startsWith('/clear')) {
       setHistory([]);
       setInput('');
       return;
+    } else if (cmd.startsWith('/seed')) {
+      if (firestore) {
+        newLines.push({ type: 'output', text: 'Initialisation des contrôles ISO 27002...' });
+        for (const ctrl of DEMO_CONTROLS) {
+          addDoc(collection(firestore, 'controls'), {
+            ...ctrl,
+            lastUpdated: new Date().toISOString()
+          });
+        }
+        newLines.push({ type: 'output', text: '5 contrôles ISO 27002 ont été injectés avec succès.' });
+        logActivity('Seeding Base', 'Importation initiale du catalogue de contrôles ISO 27002.');
+      }
     } else if (cmd.startsWith('/incident')) {
       const title = cmd.replace('/incident', '').trim() || 'Incident via Terminal';
       if (firestore) {
@@ -77,7 +96,7 @@ export function GrcTerminal() {
         logActivity('Création Incident', `Incident créé via terminal: ${title}`);
       }
     } else {
-      newLines.push({ type: 'error', text: t('commandNotFound') });
+      newLines.push({ type: 'error', text: 'Commande non reconnue.' });
     }
 
     setHistory(newLines);
@@ -103,38 +122,22 @@ export function GrcTerminal() {
       <CardHeader className="p-3 bg-slate-900 border-b border-slate-700 flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-xs font-mono font-bold flex items-center gap-2">
           <TerminalIcon className="size-3" />
-          {t('terminalTitle')}
+          Terminal GRC
         </CardTitle>
         <div className="flex items-center gap-1">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="size-6 hover:bg-slate-800"
-            onClick={() => setIsMinimized(!isMinimized)}
-          >
+          <Button variant="ghost" size="icon" className="size-6 hover:bg-slate-800" onClick={() => setIsMinimized(!isMinimized)}>
             {isMinimized ? <Maximize2 className="size-3" /> : <Minimize2 className="size-3" />}
           </Button>
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="size-6 hover:bg-red-900/50"
-            onClick={() => setIsOpen(false)}
-          >
+          <Button variant="ghost" size="icon" className="size-6 hover:bg-red-900/50" onClick={() => setIsOpen(false)}>
             <X className="size-3" />
           </Button>
         </div>
       </CardHeader>
       {!isMinimized && (
         <CardContent className="p-0 flex flex-col h-[calc(400px-48px)]">
-          <div 
-            ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-1 bg-black/40"
-          >
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-1 bg-black/40">
             {history.map((line, idx) => (
-              <div key={idx} className={cn(
-                "flex gap-2",
-                line.type === 'input' ? "text-emerald-400" : line.type === 'error' ? "text-red-400" : "text-slate-300"
-              )}>
+              <div key={idx} className={cn("flex gap-2", line.type === 'input' ? "text-emerald-400" : line.type === 'error' ? "text-red-400" : "text-slate-300")}>
                 <span className="opacity-50">{line.type === 'input' ? '>' : '#'}</span>
                 <span>{line.text}</span>
               </div>
@@ -142,13 +145,7 @@ export function GrcTerminal() {
           </div>
           <form onSubmit={handleCommand} className="p-2 bg-slate-900 border-t border-slate-700 flex items-center gap-2">
             <ChevronRight className="size-4 text-emerald-500" />
-            <input 
-              autoFocus
-              className="bg-transparent border-none outline-none flex-1 font-mono text-xs text-emerald-400 placeholder:text-slate-600"
-              placeholder={t('terminalPlaceholder')}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-            />
+            <input autoFocus className="bg-transparent border-none outline-none flex-1 font-mono text-xs text-emerald-400" placeholder="Commande..." value={input} onChange={(e) => setInput(e.target.value)} />
           </form>
         </CardContent>
       )}
