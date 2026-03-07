@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -11,13 +11,20 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Plus, AlertCircle, CheckCircle2, Clock, ShieldAlert, Loader2, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { suggestIncidentResponse, IncidentResponseOutput } from '@/ai/flows/ai-incident-response';
 
 export default function IncidentsPage() {
   const { t } = useLanguage();
   const firestore = useFirestore();
   const { toast } = useToast();
+
+  const [riposteLoading, setRiposteLoading] = useState(false);
+  const [selectedIncident, setSelectedIncident] = useState<any>(null);
+  const [riposteResult, setRiposteResult] = useState<IncidentResponseOutput | null>(null);
+  const [isRiposteDialogOpen, setIsRiposteDialogOpen] = useState(false);
 
   const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
   const { data: incidents, loading } = useCollection(incidentsQuery);
@@ -26,27 +33,46 @@ export default function IncidentsPage() {
     if (!firestore) return;
     
     const newIncident = {
-      title: "Nouvel incident détecté",
+      title: "Suspicion d'exfiltration de données",
       date: new Date().toISOString().split('T')[0],
-      severity: "Moyen",
+      severity: "Critique",
       status: "En cours",
-      reportedBy: "Système",
+      reportedBy: "SOC Automatique",
+      description: "Pics anormaux de trafic sortant vers une IP non répertoriée.",
       createdAt: serverTimestamp(),
     };
 
     const docRef = collection(firestore, 'incidents');
     addDoc(docRef, newIncident)
       .then(() => {
-        toast({ title: "Incident déclaré", description: "L'incident a été ajouté au journal." });
+        toast({ title: t('newIncident'), description: "L'incident a été ajouté au journal." });
       })
       .catch(async (err) => {
-        const permsError = new FirestorePermissionError({
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: 'incidents',
           operation: 'create',
           requestResourceData: newIncident,
-        });
-        errorEmitter.emit('permission-error', permsError);
+        }));
       });
+  };
+
+  const handleGenerateRiposte = async (incident: any) => {
+    setSelectedIncident(incident);
+    setRiposteLoading(true);
+    setIsRiposteDialogOpen(true);
+    try {
+      const result = await suggestIncidentResponse({
+        title: incident.title,
+        severity: incident.severity as any,
+        description: incident.description || "Aucune description fournie."
+      });
+      setRiposteResult(result);
+    } catch (error) {
+      toast({ variant: "destructive", title: "Erreur Riposte IA", description: "Impossible de générer le plan de crise." });
+      setIsRiposteDialogOpen(false);
+    } finally {
+      setRiposteLoading(false);
+    }
   };
 
   return (
@@ -135,7 +161,16 @@ export default function IncidentsPage() {
                       <span className="text-sm">{inc.status}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right space-x-2">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10 gap-2"
+                      onClick={() => handleGenerateRiposte(inc)}
+                    >
+                      <ShieldAlert className="size-3" />
+                      Riposte IA
+                    </Button>
                     <Button variant="link" size="sm">{t('viewDetails')}</Button>
                   </TableCell>
                 </TableRow>
@@ -144,6 +179,64 @@ export default function IncidentsPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={isRiposteDialogOpen} onOpenChange={setIsRiposteDialogOpen}>
+        <DialogContent className="max-w-3xl bg-slate-950 text-slate-100 border-red-900/50">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-500">
+              <Zap className="size-5 fill-red-500" />
+              Plan de Riposte Sévère - {selectedIncident?.title}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="py-4 space-y-6">
+            {riposteLoading ? (
+              <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                <Loader2 className="size-10 animate-spin text-red-500" />
+                <p className="text-sm text-red-400 font-mono animate-pulse">CALCUL DE LA RIPOSTE EN COURS...</p>
+              </div>
+            ) : riposteResult ? (
+              <div className="space-y-6">
+                <div className="p-4 bg-red-950/30 border border-red-900/50 rounded-xl">
+                  <h4 className="text-xs font-bold uppercase text-red-400 mb-1">Stratégie de Crise</h4>
+                  <p className="text-xl font-bold tracking-tight">{riposteResult.strategy}</p>
+                </div>
+
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold uppercase text-slate-400">Actions de Confinement Immédiat</h4>
+                  <div className="grid gap-3">
+                    {riposteResult.immediateActions.map((action, idx) => (
+                      <div key={idx} className="p-4 rounded-lg bg-slate-900 border border-slate-800 flex flex-col gap-2">
+                        <div className="flex justify-between items-start">
+                          <span className="font-bold text-sm">{action.action}</span>
+                          <Badge className="bg-red-600 text-[10px]">{action.priority}</Badge>
+                        </div>
+                        <p className="text-xs text-slate-400 italic">Impact : {action.consequence}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="p-4 bg-slate-900 rounded-lg">
+                    <h4 className="text-[10px] font-bold uppercase text-slate-500 mb-2">Obligations Légales</h4>
+                    <p className="text-xs leading-relaxed">{riposteResult.legalObligations}</p>
+                  </div>
+                  <div className="p-4 bg-slate-900 rounded-lg">
+                    <h4 className="text-[10px] font-bold uppercase text-slate-500 mb-2">Raisonnement Technique</h4>
+                    <p className="text-xs leading-relaxed text-slate-400 font-mono">{riposteResult.reasoning}</p>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </div>
+          
+          <DialogFooter>
+            <Button variant="ghost" className="text-slate-400 hover:text-white" onClick={() => setIsRiposteDialogOpen(false)}>{t('cancel')}</Button>
+            <Button className="bg-red-600 hover:bg-red-700 font-bold">EXÉCUTER LE CONFINEMENT</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }
