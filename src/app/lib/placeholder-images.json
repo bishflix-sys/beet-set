@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-dashboard",
+      "description": "GRC Dashboard visual",
+      "imageUrl": "https://picsum.photos/seed/grc1/1200/800",
+      "imageHint": "security dashboard"
+    },
+    {
+      "id": "compliance-chart",
+      "description": "Compliance status chart",
+      "imageUrl": "https://picsum.photos/seed/grc2/600/400",
+      "imageHint": "compliance analytics"
+    }
+  ]
+}
