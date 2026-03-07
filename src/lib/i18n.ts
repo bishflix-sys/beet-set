@@ -111,7 +111,7 @@ export const translations = {
     strategyRecommended: 'Stratégie recommandée',
     suggestedMeasures: 'Mesures suggérées',
     aiAnalysis: 'Analyse IA',
-    evidence: 'Preuves de conformité',
+    evidence: 'Firndé yi',
     linkEvidence: 'Lier une preuve',
     evidenceUrl: 'URL de la preuve',
     evidenceNote: 'Note explicative',

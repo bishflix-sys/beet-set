@@ -1,10 +1,10 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { LanguageProvider } from '@/components/LanguageContext';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
+import { GrcAssistant } from '@/components/GrcAssistant';
 
 export const metadata: Metadata = {
   title: 'beet set | Integrated GRC Platform',
@@ -28,6 +28,7 @@ export default function RootLayout({
           <LanguageProvider>
             <FirebaseErrorListener />
             {children}
+            <GrcAssistant />
             <Toaster />
           </LanguageProvider>
         </FirebaseClientProvider>
