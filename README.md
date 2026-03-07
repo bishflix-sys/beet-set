@@ -1,25 +1,26 @@
 # beet set | Plateforme GRC Intégrée
 
-**beet set** est une solution moderne de Gouvernance, Risque et Conformité (GRC) conçue pour aider les entreprises à gérer leur conformité aux référentiels de sécurité (ISO 27001/27002, NIS2, Cyfun) de manière dynamique et collaborative.
+**beet set** est une solution moderne de Gouvernance, Risque et Conformité (GRC) conçue pour aider les entreprises à gérer leur conformité aux référentiels de sécurité (ISO 27001/27002, NIS2, Cyfun) de manière dynamique, collaborative et data-driven.
 
 ## 🚀 Fonctionnalités Clés
 
-- **Tableau de Bord Dynamique** : Visualisation en temps réel du taux de conformité global et des indicateurs de maturité.
-- **Gestion Multi-Référentiels** : Suivi des contrôles de sécurité ISO 27002, NIS2 et Cyfun avec suggestions de correspondances par IA.
-- **Gouvernance Documentaire** : Référentiel centralisé pour les politiques de sécurité (PSSI, PCA, etc.).
-- **Analyse des Risques** : Inventaire des actifs critiques et registre des risques basé sur la méthodologie ISO 27005.
-- **Gestion des Incidents** : Journalisation et suivi des événements de sécurité avec notifications de sévérité.
-- **Générateur SoA (IA)** : Rédaction assistée de la Déclaration d'Applicabilité (Statement of Applicability) via Genkit.
-- **Terminal GRC** : Interface en ligne de commande intégrée pour des actions rapides et un contrôle administratif.
-- **Fil d'Activité** : Suivi visuel en temps réel des actions effectuées par les utilisateurs sur la plateforme.
-- **Localisation** : Support complet du **Français** et du **Wolof**.
+- **Tableau de Bord Dynamique** : Visualisation en temps réel du taux de conformité global et des indicateurs de maturité via des graphiques interactifs.
+- **Gestion Multi-Référentiels** : Suivi des contrôles de sécurité ISO 27002, NIS2 et Cyfun avec suggestions de correspondances par IA (Genkit).
+- **Analytique & Data Analysis** : Section dédiée aux analystes avec graphiques de tendances sur 6 mois, distribution de criticité et **export CSV** pour traitement externe (Excel, PowerBI).
+- **Gouvernance Documentaire** : Référentiel centralisé pour les politiques de sécurité (PSSI, PCA, etc.) avec gestion de versions.
+- **Analyse des Risques & Actifs** : Inventaire des actifs critiques et registre des risques basé sur la méthodologie ISO 27005, avec calcul automatique des scores d'impact.
+- **Gestion des Incidents** : Journalisation, suivi et alertes de sévérité pour les événements de sécurité.
+- **Générateur SoA (IA)** : Rédaction assistée de la Déclaration d'Applicabilité (Statement of Applicability) via Genkit (Gemini 2.5 Flash).
+- **Terminal GRC** : Interface en ligne de commande intégrée pour des actions rapides (création d'incidents, statut système).
+- **Fil d'Activité en Temps Réel** : Journalisation automatique et visuelle de toutes les actions utilisateurs sur la plateforme.
+- **Localisation** : Support complet et fluide du **Français** et du **Wolof**.
 
 ## 🛠 Stack Technique
 
 - **Framework** : Next.js 15 (App Router)
 - **Langage** : TypeScript
-- **Style** : Tailwind CSS & ShadCN UI
-- **Base de Données & Auth** : Firebase (Firestore, Authentication)
+- **Style** : Tailwind CSS & ShadCN UI (Design Moderne / Glassmorphism)
+- **Base de Données & Auth** : Firebase (Firestore temps réel, Authentication)
 - **Intelligence Artificielle** : Firebase Genkit (Gemini 2.5 Flash)
 - **Graphiques** : Recharts
 - **Icônes** : Lucide React
@@ -51,17 +52,18 @@
    npm run dev
    ```
 
-## 🏗 Architecture Firebase
+## 🏗 Architecture des Données (Firestore)
 
-La structure des données est définie dans `docs/backend.json` et comprend les collections suivantes :
-- `/controls` : Référentiels de sécurité.
-- `/risks` : Évaluations de risques et actifs.
+La structure des données est centralisée dans `docs/backend.json` :
+- `/controls` : État de conformité des référentiels.
+- `/risks` : Registre des menaces et évaluations.
+- `/assets` : Inventaire des systèmes et données critiques.
 - `/incidents` : Journal des alertes de sécurité.
-- `/activities` : Journalisation de l'activité utilisateur.
+- `/activities` : Traçabilité des actions utilisateurs.
 
 ## 🔒 Sécurité
 
-L'application utilise Firebase Authentication pour sécuriser l'accès. Les règles de sécurité Firestore (configurées via le studio) garantissent que les données ne sont accessibles qu'aux utilisateurs authentifiés.
+L'accès à la plateforme est protégé par Firebase Authentication. Les composants utilisent des hooks personnalisés (`useCollection`, `useUser`) pour garantir une récupération de données sécurisée et performante, avec une gestion centralisée des erreurs de permissions.
 
 ---
-*Développé avec passion pour une cybersécurité plus accessible.*
+*Développé avec passion pour une cybersécurité plus accessible et intelligente.*
