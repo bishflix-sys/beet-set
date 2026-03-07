@@ -40,14 +40,14 @@ export default function ControlsPage() {
       const result = await suggestControlMappings(input);
       setMappings(result);
       toast({
-        title: "Mappings Suggested",
-        description: `Successfully identified ${result.mappings.length} cross-references.`
+        title: "Correspondances suggérées",
+        description: `Réussite de l'identification de ${result.mappings.length} références croisées.`
       });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "AI Analysis Failed",
-        description: "There was an error connecting to the AI service."
+        title: "Échec de l'analyse IA",
+        description: "Une erreur est survenue lors de la connexion au service IA."
       });
     } finally {
       setLoading(false);
@@ -59,16 +59,16 @@ export default function ControlsPage() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-headline font-bold text-primary">{t('controls')}</h1>
-          <p className="text-muted-foreground">Manage and cross-reference your framework controls.</p>
+          <p className="text-muted-foreground">{t('manageControls')}</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleSuggestMappings} disabled={loading} className="gap-2">
             <Sparkles className="size-4" />
-            {loading ? 'Analyzing...' : t('suggestMappings')}
+            {loading ? t('thinking') : t('suggestMappings')}
           </Button>
           <Button className="gap-2">
             <Plus className="size-4" />
-            Add Control
+            {t('addControl')}
           </Button>
         </div>
       </div>
@@ -78,7 +78,7 @@ export default function ControlsPage() {
           <div className="flex items-center gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input placeholder="Filter controls..." className="pl-9" />
+              <Input placeholder={t('filterControls')} className="pl-9" />
             </div>
           </div>
         </CardHeader>
@@ -88,8 +88,8 @@ export default function ControlsPage() {
               <TableRow>
                 <TableHead>{t('framework')}</TableHead>
                 <TableHead>ID</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('description')}</TableHead>
+                <TableHead>{t('status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -101,7 +101,7 @@ export default function ControlsPage() {
                   <TableCell className="font-mono text-sm font-semibold">{control.controlId}</TableCell>
                   <TableCell>{control.description}</TableCell>
                   <TableCell>
-                    <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Compliant</Badge>
+                    <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Conforme</Badge>
                   </TableCell>
                 </TableRow>
               ))}
@@ -115,10 +115,10 @@ export default function ControlsPage() {
           <CardHeader>
             <CardTitle className="text-accent flex items-center gap-2">
               <Sparkles className="size-5" />
-              AI-Suggested Mappings
+              {t('aiSuggestedMappings')}
             </CardTitle>
             <CardDescription>
-              Cross-references identified based on functional equivalence.
+              {t('crossReferencesIdentified')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

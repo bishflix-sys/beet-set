@@ -29,11 +29,11 @@ export default function DashboardPage() {
   ];
 
   const maturityData = [
-    { name: 'Level 1', value: 10 },
-    { name: 'Level 2', value: 25 },
-    { name: 'Level 3', value: 45 },
-    { name: 'Level 4', value: 15 },
-    { name: 'Level 5', value: 5 },
+    { name: 'Niveau 1', value: 10 },
+    { name: 'Niveau 2', value: 25 },
+    { name: 'Niveau 3', value: 45 },
+    { name: 'Niveau 4', value: 15 },
+    { name: 'Niveau 5', value: 5 },
   ];
 
   const COLORS = ['#36367D', '#4799EB', '#7C3AED', '#EC4899', '#10B981'];
@@ -48,7 +48,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">78%</div>
-            <p className="text-xs text-muted-foreground">+2% from last month</p>
+            <p className="text-xs text-muted-foreground">+2% depuis le mois dernier</p>
           </CardContent>
         </Card>
         <Card className="hover:shadow-md transition-shadow bg-card/50">
@@ -58,7 +58,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">4</div>
-            <p className="text-xs text-muted-foreground">2 urgent, 2 pending</p>
+            <p className="text-xs text-muted-foreground">2 urgents, 2 en attente</p>
           </CardContent>
         </Card>
         <Card className="hover:shadow-md transition-shadow bg-card/50">
@@ -67,8 +67,8 @@ export default function DashboardPage() {
             <FileCheck className="size-4 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">High</div>
-            <p className="text-xs text-muted-foreground">85% documentation ready</p>
+            <div className="text-2xl font-bold">Élevée</div>
+            <p className="text-xs text-muted-foreground">85% de documentation prête</p>
           </CardContent>
         </Card>
         <Card className="hover:shadow-md transition-shadow bg-card/50">
@@ -77,8 +77,8 @@ export default function DashboardPage() {
             <Target className="size-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">Level 3</div>
-            <p className="text-xs text-muted-foreground">Aiming for Level 4 by Q4</p>
+            <div className="text-2xl font-bold">Niveau 3</div>
+            <p className="text-xs text-muted-foreground">Objectif Niveau 4 au T4</p>
           </CardContent>
         </Card>
       </div>
@@ -87,7 +87,7 @@ export default function DashboardPage() {
         <Card className="col-span-4 bg-card/50">
           <CardHeader>
             <CardTitle>{t('complianceOverview')}</CardTitle>
-            <CardDescription>Current status across main security frameworks</CardDescription>
+            <CardDescription>{t('complianceDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -109,7 +109,7 @@ export default function DashboardPage() {
         <Card className="col-span-3 bg-card/50">
           <CardHeader>
             <CardTitle>{t('maturityLevels')}</CardTitle>
-            <CardDescription>Distribution of security maturity across departments</CardDescription>
+            <CardDescription>{t('maturityDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="h-[300px] flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">

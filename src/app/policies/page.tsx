@@ -12,11 +12,11 @@ import { FileText, Download, Edit2, UploadCloud, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 const MOCK_POLICIES = [
-  { id: '1', title: 'Information Security Policy (PSSI)', version: 'v2.1', status: 'Approved', lastReview: '2024-01-15' },
-  { id: '2', title: 'Access Control Procedure', version: 'v1.4', status: 'In Review', lastReview: '2024-02-10' },
-  { id: '3', title: 'Incident Management Plan', version: 'v3.0', status: 'Approved', lastReview: '2023-11-20' },
-  { id: '4', title: 'Business Continuity Plan (BCP)', version: 'v1.0', status: 'Draft', lastReview: 'N/A' },
-  { id: '5', title: 'Supplier Security Annex', version: 'v2.0', status: 'Approved', lastReview: '2024-03-01' },
+  { id: '1', title: 'Politique de Sécurité du SI (PSSI)', version: 'v2.1', status: 'Approuvé', lastReview: '2024-01-15' },
+  { id: '2', title: 'Procédure de Contrôle d\'Accès', version: 'v1.4', status: 'En révision', lastReview: '2024-02-10' },
+  { id: '3', title: 'Plan de Gestion des Incidents', version: 'v3.0', status: 'Approuvé', lastReview: '2023-11-20' },
+  { id: '4', title: 'Plan de Continuité d\'Activité (PCA)', version: 'v1.0', status: 'Brouillon', lastReview: 'N/A' },
+  { id: '5', title: 'Annexe Sécurité Fournisseurs', version: 'v2.0', status: 'Approuvé', lastReview: '2024-03-01' },
 ];
 
 export default function PoliciesPage() {
@@ -27,11 +27,11 @@ export default function PoliciesPage() {
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-3xl font-headline font-bold text-primary">{t('policies')}</h1>
-          <p className="text-muted-foreground">Centralized repository for governance documents and evidence.</p>
+          <p className="text-muted-foreground">{t('policyRepositoryDescription')}</p>
         </div>
         <Button className="gap-2">
           <UploadCloud className="size-4" />
-          Upload New Version
+          {t('uploadNewVersion')}
         </Button>
       </div>
 
@@ -40,7 +40,7 @@ export default function PoliciesPage() {
           <div className="flex items-center gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input placeholder="Search policies or evidence files..." className="pl-9" />
+              <Input placeholder={t('searchPolicies')} className="pl-9" />
             </div>
           </div>
         </CardHeader>
@@ -48,11 +48,11 @@ export default function PoliciesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Document Title</TableHead>
-                <TableHead>Version</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Last Review</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t('documentTitle')}</TableHead>
+                <TableHead>{t('version')}</TableHead>
+                <TableHead>{t('status')}</TableHead>
+                <TableHead>{t('lastReview')}</TableHead>
+                <TableHead className="text-right">{t('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -65,8 +65,8 @@ export default function PoliciesPage() {
                   <TableCell className="font-mono text-sm">{policy.version}</TableCell>
                   <TableCell>
                     <Badge variant={
-                      policy.status === 'Approved' ? 'default' : 
-                      policy.status === 'In Review' ? 'secondary' : 'outline'
+                      policy.status === 'Approuvé' ? 'default' : 
+                      policy.status === 'En révision' ? 'secondary' : 'outline'
                     }>
                       {policy.status}
                     </Badge>

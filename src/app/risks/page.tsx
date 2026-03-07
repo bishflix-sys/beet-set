@@ -9,19 +9,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Database, Server, UserCheck, AlertTriangle } from 'lucide-react';
+import { Plus, Database, AlertTriangle } from 'lucide-react';
 
 const MOCK_ASSETS = [
-  { id: '1', name: 'ERP Database', type: 'Data', criticality: 'High', owner: 'IT Dept' },
-  { id: '2', name: 'Cloud Server (Azure)', type: 'Infrastructure', criticality: 'Critical', owner: 'Infrastructure' },
-  { id: '3', name: 'Customer PII', type: 'Data', criticality: 'High', owner: 'Legal' },
-  { id: '4', name: 'External Suppliers Portal', type: 'System', criticality: 'Medium', owner: 'Procurement' },
+  { id: '1', name: 'Base de données ERP', type: 'Données', criticality: 'Élevée', owner: 'DSI' },
+  { id: '2', name: 'Serveur Cloud (Azure)', type: 'Infrastructure', criticality: 'Critique', owner: 'Infrastructure' },
+  { id: '3', name: 'Données Clients PII', type: 'Données', criticality: 'Élevée', owner: 'Juridique' },
+  { id: '4', name: 'Portail Fournisseurs', type: 'Système', criticality: 'Moyenne', owner: 'Achats' },
 ];
 
 const MOCK_RISKS = [
-  { id: '1', scenario: 'Data breach of Customer PII', threat: 'Cyber Attack', likelihood: 2, impact: 4, score: 8, treatment: 'Mitigate' },
-  { id: '2', scenario: 'Loss of ERP connectivity', threat: 'Hardware Failure', likelihood: 1, impact: 5, score: 5, treatment: 'Accept' },
-  { id: '3', scenario: 'Social engineering on staff', threat: 'Insider/External', likelihood: 3, impact: 3, score: 9, treatment: 'Transfer' },
+  { id: '1', scenario: 'Violation des données clients PII', threat: 'Cyberattaque', likelihood: 2, impact: 4, score: 8, treatment: 'Atténuer' },
+  { id: '2', scenario: 'Perte de connectivité ERP', threat: 'Panne matérielle', likelihood: 1, impact: 5, score: 5, treatment: 'Accepter' },
+  { id: '3', scenario: 'Ingénierie sociale sur le personnel', threat: 'Interne/Externe', likelihood: 3, impact: 3, score: 9, treatment: 'Transférer' },
 ];
 
 export default function RisksPage() {
@@ -32,7 +32,7 @@ export default function RisksPage() {
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-3xl font-headline font-bold text-primary">{t('risks')}</h1>
-          <p className="text-muted-foreground">Inventory assets and conduct structured risk assessments.</p>
+          <p className="text-muted-foreground">{t('riskInventoryDescription')}</p>
         </div>
       </div>
 
@@ -51,22 +51,22 @@ export default function RisksPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>Business Assets</CardTitle>
-                <CardDescription>List of critical data, systems, and hardware.</CardDescription>
+                <CardTitle>{t('businessAssets')}</CardTitle>
+                <CardDescription>{t('assetDescription')}</CardDescription>
               </div>
               <Button size="sm" className="gap-2">
                 <Plus className="size-4" />
-                Add Asset
+                {t('addAsset')}
               </Button>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
+                    <TableHead>Nom</TableHead>
                     <TableHead>Type</TableHead>
-                    <TableHead>Criticality</TableHead>
-                    <TableHead>Owner</TableHead>
+                    <TableHead>Criticité</TableHead>
+                    <TableHead>Propriétaire</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -75,7 +75,7 @@ export default function RisksPage() {
                       <TableCell className="font-medium">{asset.name}</TableCell>
                       <TableCell>{asset.type}</TableCell>
                       <TableCell>
-                        <Badge variant={asset.criticality === 'Critical' ? 'destructive' : 'secondary'}>
+                        <Badge variant={asset.criticality === 'Critique' ? 'destructive' : 'secondary'}>
                           {asset.criticality}
                         </Badge>
                       </TableCell>
@@ -91,23 +91,23 @@ export default function RisksPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>Risk Registry</CardTitle>
-                <CardDescription>Evaluated risks based on ISO 27005 methodology.</CardDescription>
+                <CardTitle>{t('riskRegistry')}</CardTitle>
+                <CardDescription>{t('riskMethodology')}</CardDescription>
               </div>
               <Button size="sm" className="gap-2">
                 <Plus className="size-4" />
-                Assess Risk
+                {t('assessRisk')}
               </Button>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Scenario</TableHead>
-                    <TableHead>Threat</TableHead>
-                    <TableHead>L x I</TableHead>
-                    <TableHead>Score</TableHead>
-                    <TableHead>Treatment</TableHead>
+                    <TableHead>{t('scenario')}</TableHead>
+                    <TableHead>{t('threat')}</TableHead>
+                    <TableHead>V x I</TableHead>
+                    <TableHead>{t('score')}</TableHead>
+                    <TableHead>{t('treatment')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
