@@ -1,42 +1,47 @@
 
 # beet set | Plateforme GRC Intégrée (ISO 27001/27002/27005)
 
-**beet set** est une solution moderne de Gouvernance, Risque et Conformité (GRC) certifiée par le design pour aider les entreprises à gérer leur conformité aux référentiels internationaux et régionaux.
+**beet set** est une solution moderne et souveraine de Gouvernance, Risque et Conformité (GRC), certifiée par le design pour accompagner les organisations dans leur parcours de certification ISO et leur résilience cyber.
 
 ## 🚀 Fonctionnalités Clés
 
-- **Pilotage ISO Intégré** :
-  - **ISO 27001** : Gestion du SMSI et génération assistée par IA de la Déclaration d'Applicabilité (SoA).
-  - **ISO 27002** : Catalogue complet des contrôles de sécurité avec suivi de conformité et gestion des preuves.
-  - **ISO 27005** : Méthodologie rigoureuse de gestion des risques basée sur l'impact et la probabilité.
-- **Intelligence Artificielle (Genkit)** : 
-  - Mapping sémantique entre référentiels (ISO, NIS2, Cyfun).
-  - Suggestions automatiques de mesures d'atténuation des risques.
-  - Rédaction intelligente des justifications d'applicabilité.
-- **Analytique & Data Analysis** : Tableaux de bord interactifs et exports CSV pour les analystes.
-- **Audit Trail & Transparence** : Journalisation immuable de toutes les actions pour faciliter les audits de certification.
-- **Protection des Données (RGPD)** : Module de portabilité et gestion des droits utilisateurs intégré.
-- **Localisation** : Support complet du **Français** et du **Wolof**.
+### 🛡️ Pilotage Normatif ISO
+- **ISO 27001 (SMSI)** : Gestion complète du Système de Management de la Sécurité de l'Information, incluant l'auto-évaluation des clauses et la génération de la Déclaration d'Applicabilité (SoA).
+- **ISO 27002 (Contrôles)** : Catalogue dynamique des 93 contrôles de sécurité avec suivi de conformité, liaison de preuves (Firndé) et historisation.
+- **ISO 27005 (Risques)** : Méthodologie rigoureuse d'analyse des risques basée sur l'inventaire des actifs critiques, l'impact et la probabilité.
+
+### 🤖 Intelligence Artificielle (Genkit)
+- **Assistant Cyber GRC** : Agent conversationnel expert disponible 24/7 pour répondre aux questions sur les normes et conseiller sur l'implémentation des contrôles.
+- **Générateur SoA Intelligent** : Rédaction assistée des justifications d'applicabilité basée sur le contexte métier de l'organisation.
+- **Mapping Sémantique** : Identification automatique des correspondances entre différents référentiels (ISO, NIS2, Cyfun).
+- **Aide à l'Atténuation** : Suggestions automatiques de mesures de sécurité pour traiter les risques identifiés.
+- **Riposte Sévère IA** : Génération de stratégies de confinement technique immédiates en cas d'incident critique détecté.
+
+### 📊 Analytique & Data Analysis
+- **Tableaux de Bord Dynamiques** : Visualisation en temps réel du taux de conformité, de la maturité et de la distribution des risques.
+- **Exports Data Analyst** : Fonctionnalité d'export CSV de toutes les données GRC pour des analyses approfondies sous Excel ou PowerBI.
+- **Audit Trail Immuable** : Journalisation centralisée de toutes les actions utilisateurs pour faciliter les audits de certification.
+
+### 🔒 Sécurité & Confidentialité (RGPD)
+- **Conformité RGPD** : Module de portabilité des données (export JSON) et gestion du droit à l'oubli directement intégré au profil utilisateur.
+- **Terminal de Défense** : Interface de commande (C2) pour les opérations de défense rapide et l'initialisation de l'environnement (`/seed`).
+- **Localisation** : Support natif du **Français** et du **Wolof** pour une accessibilité optimale.
 
 ## 🛠 Stack Technique
 
-- **Framework** : Next.js 15 (App Router)
-- **Base de Données & Auth** : Firebase (Firestore temps réel, Authentication)
-- **IA** : Firebase Genkit (Gemini 2.5 Flash)
-- **Graphiques** : Recharts
-- **Style** : Tailwind CSS & ShadCN UI
+- **Frontend** : Next.js 15 (App Router), React 19, Tailwind CSS, ShadCN UI.
+- **Backend & Temps Réel** : Firebase (Firestore, Authentication).
+- **Intelligence Artificielle** : Firebase Genkit avec Gemini 2.5 Flash.
+- **Visualisation** : Recharts pour les graphiques analytiques.
 
-## 🏗 Architecture des Données
+## 🏗 Structure des Données (Firestore)
 
-- `/controls` : État de conformité ISO 27002.
-- `/risks` : Registre des menaces ISO 27005.
-- `/assets` : Inventaire des actifs critiques.
-- `/incidents` : Journal des événements de sécurité.
-- `/activities` : Audit trail global.
-
-## 🔒 Sécurité & Confidentialité
-
-La plateforme est conçue pour respecter les exigences de la norme ISO 27001 en matière de contrôle d'accès et de traçabilité. Les utilisateurs disposent d'un contrôle total sur leurs données personnelles via le module "Confidentialité".
+- `/controls` : État de conformité et preuves ISO 27002.
+- `/risks` : Registre des scénarios de menaces ISO 27005.
+- `/assets` : Inventaire des actifs stratégiques (Données, Infra, Humain).
+- `/incidents` : Journal des alertes et plans de riposte IA.
+- `/policies` : Référentiel documentaire et gouvernance.
+- `/activities` : Journal d'audit global (Audit Trail).
 
 ---
 *beet set : La cybersécurité intelligente, conforme et accessible.*
