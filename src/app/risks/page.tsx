@@ -1,31 +1,117 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
+import { useCollection, useFirestore, useMemoFirebase, useAuth } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Database, AlertTriangle } from 'lucide-react';
-
-const MOCK_ASSETS = [
-  { id: '1', name: 'Base de données ERP', type: 'Données', criticality: 'Élevée', owner: 'DSI' },
-  { id: '2', name: 'Serveur Cloud (Azure)', type: 'Infrastructure', criticality: 'Critique', owner: 'Infrastructure' },
-  { id: '3', name: 'Données Clients PII', type: 'Données', criticality: 'Élevée', owner: 'Juridique' },
-  { id: '4', name: 'Portail Fournisseurs', type: 'Système', criticality: 'Moyenne', owner: 'Achats' },
-];
-
-const MOCK_RISKS = [
-  { id: '1', scenario: 'Violation des données clients PII', threat: 'Cyberattaque', likelihood: 2, impact: 4, score: 8, treatment: 'Atténuer' },
-  { id: '2', scenario: 'Perte de connectivité ERP', threat: 'Panne matérielle', likelihood: 1, impact: 5, score: 5, treatment: 'Accepter' },
-  { id: '3', scenario: 'Ingénierie sociale sur le personnel', threat: 'Interne/Externe', likelihood: 3, impact: 3, score: 9, treatment: 'Transférer' },
-];
+import { Plus, Database, AlertTriangle, Loader2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function RisksPage() {
   const { t } = useLanguage();
+  const { toast } = useToast();
+  const firestore = useFirestore();
+  const { auth } = useAuth();
+  
+  const [isAssetDialogOpen, setIsAssetDialogOpen] = useState(false);
+  const [isRiskDialogOpen, setIsRiskDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const assetsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'assets') : null, [firestore]);
+  const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
+
+  const { data: assets, loading: assetsLoading } = useCollection(assetsQuery);
+  const { data: risks, loading: risksLoading } = useCollection(risksQuery);
+
+  const logActivity = async (action: string, details: string) => {
+    if (!firestore || !auth?.currentUser) return;
+    addDoc(collection(firestore, 'activities'), {
+      userId: auth.currentUser.uid,
+      userEmail: auth.currentUser.email,
+      action,
+      details,
+      timestamp: serverTimestamp(),
+      type: 'info'
+    });
+  };
+
+  const handleAddAsset = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!firestore) return;
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const assetData = {
+      name: formData.get('name') as string,
+      type: formData.get('type') as string,
+      criticality: formData.get('criticality') as string,
+      owner: formData.get('owner') as string,
+      createdAt: serverTimestamp(),
+    };
+
+    addDoc(collection(firestore, 'assets'), assetData)
+      .then(() => {
+        toast({ title: "Actif ajouté", description: `${assetData.name} est maintenant suivi.` });
+        logActivity('Ajout Actif', `Nouvel actif critique : ${assetData.name}`);
+        setIsAssetDialogOpen(false);
+      })
+      .catch(async (err) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: 'assets',
+          operation: 'create',
+          requestResourceData: assetData
+        }));
+      })
+      .finally(() => setLoading(false));
+  };
+
+  const handleAddRisk = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!firestore) return;
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const likelihood = parseInt(formData.get('likelihood') as string);
+    const impact = parseInt(formData.get('impact') as string);
+    
+    const riskData = {
+      scenario: formData.get('scenario') as string,
+      threat: formData.get('threat') as string,
+      likelihood,
+      impact,
+      score: likelihood * impact,
+      treatment: formData.get('treatment') as string,
+      createdAt: serverTimestamp(),
+    };
+
+    addDoc(collection(firestore, 'risks'), riskData)
+      .then(() => {
+        toast({ title: "Risque identifié", description: "Le registre des risques a été mis à jour." });
+        logActivity('Nouveau Risque', `Scénario de risque : ${riskData.scenario}`);
+        setIsRiskDialogOpen(false);
+      })
+      .catch(async (err) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: 'risks',
+          operation: 'create',
+          requestResourceData: riskData
+        }));
+      })
+      .finally(() => setLoading(false));
+  };
 
   return (
     <AppLayout>
@@ -47,6 +133,7 @@ export default function RisksPage() {
             {t('riskAssessment')}
           </TabsTrigger>
         </TabsList>
+
         <TabsContent value="assets" className="mt-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
@@ -54,39 +141,102 @@ export default function RisksPage() {
                 <CardTitle>{t('businessAssets')}</CardTitle>
                 <CardDescription>{t('assetDescription')}</CardDescription>
               </div>
-              <Button size="sm" className="gap-2">
-                <Plus className="size-4" />
-                {t('addAsset')}
-              </Button>
+              
+              <Dialog open={isAssetDialogOpen} onOpenChange={setIsAssetDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="gap-2">
+                    <Plus className="size-4" />
+                    {t('addAsset')}
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <form onSubmit={handleAddAsset}>
+                    <DialogHeader>
+                      <DialogTitle>{t('addAsset')}</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="name">{t('assetName')}</Label>
+                        <Input id="name" name="name" required />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="type">{t('assetType')}</Label>
+                        <Select name="type" defaultValue="Données">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Données">Données</SelectItem>
+                            <SelectItem value="Infrastructure">Infrastructure</SelectItem>
+                            <SelectItem value="Logiciel">Logiciel</SelectItem>
+                            <SelectItem value="Humain">Humain</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="criticality">{t('criticality')}</Label>
+                        <Select name="criticality" defaultValue="Moyenne">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Critique">Critique</SelectItem>
+                            <SelectItem value="Élevée">Élevée</SelectItem>
+                            <SelectItem value="Moyenne">Moyenne</SelectItem>
+                            <SelectItem value="Faible">Faible</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="owner">{t('owner')}</Label>
+                        <Input id="owner" name="owner" required />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button type="button" variant="ghost" onClick={() => setIsAssetDialogOpen(false)}>{t('cancel')}</Button>
+                      <Button type="submit" disabled={loading}>
+                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {t('save')}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Criticité</TableHead>
-                    <TableHead>Propriétaire</TableHead>
+                    <TableHead>{t('assetName')}</TableHead>
+                    <TableHead>{t('assetType')}</TableHead>
+                    <TableHead>{t('criticality')}</TableHead>
+                    <TableHead>{t('owner')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {MOCK_ASSETS.map((asset) => (
+                  {assetsLoading ? (
+                    <TableRow><TableCell colSpan={4} className="text-center py-10"><Loader2 className="size-6 animate-spin mx-auto text-muted-foreground" /></TableCell></TableRow>
+                  ) : assets?.map((asset: any) => (
                     <TableRow key={asset.id}>
                       <TableCell className="font-medium">{asset.name}</TableCell>
                       <TableCell>{asset.type}</TableCell>
                       <TableCell>
-                        <Badge variant={asset.criticality === 'Critique' ? 'destructive' : 'secondary'}>
+                        <Badge variant={asset.criticality === 'Critique' ? 'destructive' : asset.criticality === 'Élevée' ? 'default' : 'secondary'}>
                           {asset.criticality}
                         </Badge>
                       </TableCell>
                       <TableCell>{asset.owner}</TableCell>
                     </TableRow>
                   ))}
+                  {!assetsLoading && assets?.length === 0 && (
+                    <TableRow><TableCell colSpan={4} className="text-center py-10 italic text-muted-foreground">Aucun actif enregistré.</TableCell></TableRow>
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
           </Card>
         </TabsContent>
+
         <TabsContent value="risks" className="mt-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
@@ -94,10 +244,63 @@ export default function RisksPage() {
                 <CardTitle>{t('riskRegistry')}</CardTitle>
                 <CardDescription>{t('riskMethodology')}</CardDescription>
               </div>
-              <Button size="sm" className="gap-2">
-                <Plus className="size-4" />
-                {t('assessRisk')}
-              </Button>
+              
+              <Dialog open={isRiskDialogOpen} onOpenChange={setIsRiskDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="gap-2">
+                    <Plus className="size-4" />
+                    {t('assessRisk')}
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <form onSubmit={handleAddRisk}>
+                    <DialogHeader>
+                      <DialogTitle>{t('assessRisk')}</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="scenario">{t('scenario')}</Label>
+                        <Input id="scenario" name="scenario" required />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="threat">{t('threat')}</Label>
+                        <Input id="threat" name="threat" required />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="likelihood">{t('likelihood')} (1-5)</Label>
+                          <Input id="likelihood" name="likelihood" type="number" min="1" max="5" defaultValue="3" required />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="impact">{t('impact')} (1-5)</Label>
+                          <Input id="impact" name="impact" type="number" min="1" max="5" defaultValue="3" required />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="treatment">{t('treatment')}</Label>
+                        <Select name="treatment" defaultValue="Atténuer">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Atténuer">Atténuer</SelectItem>
+                            <SelectItem value="Accepter">Accepter</SelectItem>
+                            <SelectItem value="Transférer">Transférer</SelectItem>
+                            <SelectItem value="Éviter">Éviter</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button type="button" variant="ghost" onClick={() => setIsRiskDialogOpen(false)}>{t('cancel')}</Button>
+                      <Button type="submit" disabled={loading}>
+                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {t('save')}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
             </CardHeader>
             <CardContent>
               <Table>
@@ -111,13 +314,15 @@ export default function RisksPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {MOCK_RISKS.map((risk) => (
+                  {risksLoading ? (
+                    <TableRow><TableCell colSpan={5} className="text-center py-10"><Loader2 className="size-6 animate-spin mx-auto text-muted-foreground" /></TableCell></TableRow>
+                  ) : risks?.map((risk: any) => (
                     <TableRow key={risk.id}>
                       <TableCell className="font-medium">{risk.scenario}</TableCell>
                       <TableCell>{risk.threat}</TableCell>
                       <TableCell className="text-sm font-mono">{risk.likelihood} x {risk.impact}</TableCell>
                       <TableCell>
-                        <div className={`size-8 rounded-full flex items-center justify-center font-bold text-white ${risk.score > 7 ? 'bg-destructive' : 'bg-orange-400'}`}>
+                        <div className={`size-8 rounded-full flex items-center justify-center font-bold text-white ${risk.score >= 15 ? 'bg-destructive' : risk.score >= 8 ? 'bg-orange-400' : 'bg-emerald-500'}`}>
                           {risk.score}
                         </div>
                       </TableCell>
@@ -126,6 +331,9 @@ export default function RisksPage() {
                       </TableCell>
                     </TableRow>
                   ))}
+                  {!risksLoading && risks?.length === 0 && (
+                    <TableRow><TableCell colSpan={5} className="text-center py-10 italic text-muted-foreground">Aucun risque identifié.</TableCell></TableRow>
+                  )}
                 </TableBody>
               </Table>
             </CardContent>

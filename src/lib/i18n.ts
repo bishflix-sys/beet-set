@@ -91,6 +91,14 @@ export const translations = {
     helpCommand: 'Commandes disponibles : /help, /status, /clear, /incident [titre]',
     statusCommand: 'Système opérationnel. Conformité à 75%.',
     clearCommand: 'Console effacée.',
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    assetName: 'Nom de l\'actif',
+    assetType: 'Type d\'actif',
+    criticality: 'Criticité',
+    owner: 'Propriétaire',
+    likelihood: 'Probabilité',
+    impact: 'Impact',
   },
   wo: {
     appName: 'beet set',
@@ -181,6 +189,14 @@ export const translations = {
     helpCommand: 'Li nga mën a bind : /help, /status, /clear, /incident [titre]',
     statusCommand: 'Lepp mu ngi dox bu baax.',
     clearCommand: 'Console bi set na.',
+    save: 'Denc',
+    cancel: 'Baayi',
+    assetName: 'Turu alal bi',
+    assetType: 'Fànn alal bi',
+    criticality: 'Lu mu bare solo',
+    owner: 'Boroom',
+    likelihood: 'Yëngu-yëngu',
+    impact: 'Lor bi',
   }
 };
 
