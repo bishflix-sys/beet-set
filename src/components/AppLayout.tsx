@@ -18,7 +18,8 @@ import {
   Bell,
   Settings,
   LogOut,
-  UserCircle
+  UserCircle,
+  BarChart3
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { useAuth, useUser } from '@/firebase';
@@ -98,6 +99,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       items: [
         { name: t('risks'), href: '/risks', icon: AlertTriangle },
         { name: t('incidents'), href: '/incidents', icon: Zap },
+      ]
+    },
+    {
+      label: t('navReporting'),
+      items: [
+        { name: t('analytics'), href: '/analytics', icon: BarChart3 },
       ]
     }
   ];
