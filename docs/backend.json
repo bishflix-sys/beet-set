@@ -10,7 +10,9 @@
         "controlId": { "type": "string" },
         "description": { "type": "string" },
         "status": { "type": "string", "enum": ["Conforme", "Non conforme", "En cours", "N/A"] },
-        "lastUpdated": { "type": "string", "format": "date-time" }
+        "lastUpdated": { "type": "string", "format": "date-time" },
+        "evidenceUrl": { "type": "string" },
+        "evidenceNote": { "type": "string" }
       },
       "required": ["framework", "controlId", "description", "status"]
     },

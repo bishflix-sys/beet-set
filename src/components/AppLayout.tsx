@@ -19,7 +19,8 @@ import {
   Settings,
   LogOut,
   UserCircle,
-  BarChart3
+  BarChart3,
+  History
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { useAuth, useUser } from '@/firebase';
@@ -54,7 +55,7 @@ import { GrcTerminal } from './GrcTerminal';
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t, language, setLanguage } = useLanguage();
   const { auth } = useAuth();
-  const { user, loading } = useUser();
+  const { user, loading } = useUser(auth);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -105,6 +106,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       label: t('navReporting'),
       items: [
         { name: t('analytics'), href: '/analytics', icon: BarChart3 },
+        { name: t('auditTrail'), href: '/audit', icon: History },
       ]
     }
   ];
@@ -176,7 +178,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="ghost" className="w-full justify-start gap-3 px-3 h-12 rounded-xl hover:bg-accent/50 text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" className="w-full justify-start gap-3 px-3 h-12 rounded-xl hover:bg-accent/50 text-muted-foreground hover:text-foreground" onClick={() => router.push('/profile')}>
               <Settings className="size-5 text-primary" />
               <span className="font-medium">{t('settings')}</span>
             </Button>
@@ -198,7 +200,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-3">
               <Button variant="ghost" size="icon" className="relative rounded-xl hover:bg-accent/50 h-10 w-10">
                 <Bell className="size-5 text-muted-foreground" />
-                <span className="absolute top-2.5 right-2.5 size-2 bg-destructive rounded-full border-2 border-white" />
+                {activeIncidentsCount > 0 && <span className="absolute top-2.5 right-2.5 size-2 bg-destructive rounded-full border-2 border-white" />}
               </Button>
               <div className="h-6 w-px bg-border/40 mx-2" />
               <DropdownMenu>
@@ -216,11 +218,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <DropdownMenuContent align="end" className="w-56 rounded-xl shadow-xl border-border/40">
                   <DropdownMenuLabel>{t('profile')}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="rounded-lg gap-2 cursor-pointer">
+                  <DropdownMenuItem className="rounded-lg gap-2 cursor-pointer" onClick={() => router.push('/profile')}>
                     <UserCircle className="size-4" />
                     {t('profile')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="rounded-lg gap-2 cursor-pointer">
+                  <DropdownMenuItem className="rounded-lg gap-2 cursor-pointer" onClick={() => router.push('/profile')}>
                     <Settings className="size-4" />
                     {t('settings')}
                   </DropdownMenuItem>
@@ -244,3 +246,5 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
+
+const activeIncidentsCount = 0; // Temporaire, sera extrait via Firestore

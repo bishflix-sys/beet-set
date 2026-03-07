@@ -4,34 +4,54 @@
 import React, { useState } from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, updateDoc, doc, serverTimestamp, addDoc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, Plus, Search } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Sparkles, Plus, Search, Link as LinkIcon, ExternalLink, Loader2 } from 'lucide-react';
 import { suggestControlMappings, SuggestControlMappingsOutput } from '@/ai/flows/ai-control-mapping';
 import { useToast } from '@/hooks/use-toast';
-
-const MOCK_CONTROLS = [
-  { id: '1', framework: 'ISO 27002', controlId: '5.1', description: 'Policies for information security' },
-  { id: '2', framework: 'NIS2', controlId: 'Art. 21 (2a)', description: 'Risk analysis and information system security policies' },
-  { id: '3', framework: 'Cyfun', controlId: 'C.1.1', description: 'Définition d\'une politique de sécurité' },
-  { id: '4', framework: 'ISO 27002', controlId: '5.15', description: 'Access control' },
-  { id: '5', framework: 'NIS2', controlId: 'Art. 21 (2b)', description: 'Incident handling' },
-];
+import { useAuth } from '@/firebase';
 
 export default function ControlsPage() {
   const { t } = useLanguage();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
+  const firestore = useFirestore();
+  const { auth } = useAuth();
+  
+  const [loadingAi, setLoadingAi] = useState(false);
+  const [loadingWrite, setLoadingWrite] = useState(false);
   const [mappings, setMappings] = useState<SuggestControlMappingsOutput | null>(null);
+  const [selectedControl, setSelectedControl] = useState<any>(null);
+  const [isEvidenceDialogOpen, setIsEvidenceDialogOpen] = useState(false);
+
+  const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
+  const { data: controls, loading } = useCollection(controlsQuery);
+
+  const logActivity = async (action: string, details: string) => {
+    if (!firestore || !auth?.currentUser) return;
+    addDoc(collection(firestore, 'activities'), {
+      userId: auth.currentUser.uid,
+      userEmail: auth.currentUser.email,
+      action,
+      details,
+      timestamp: serverTimestamp(),
+      type: 'info'
+    });
+  };
 
   const handleSuggestMappings = async () => {
-    setLoading(true);
+    if (!controls) return;
+    setLoadingAi(true);
     try {
       const input = {
-        controls: MOCK_CONTROLS.map(c => ({
+        controls: controls.slice(0, 10).map(c => ({
           framework: c.framework as any,
           controlId: c.controlId,
           description: c.description
@@ -39,19 +59,33 @@ export default function ControlsPage() {
       };
       const result = await suggestControlMappings(input);
       setMappings(result);
-      toast({
-        title: "Correspondances suggérées",
-        description: `Réussite de l'identification de ${result.mappings.length} références croisées.`
-      });
+      toast({ title: "Analyse terminée", description: `${result.mappings.length} correspondances identifiées.` });
     } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Échec de l'analyse IA",
-        description: "Une erreur est survenue lors de la connexion au service IA."
-      });
+      toast({ variant: "destructive", title: "Erreur IA", description: "Échec de l'analyse sémantique." });
     } finally {
-      setLoading(false);
+      setLoadingAi(false);
     }
+  };
+
+  const handleUpdateEvidence = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!firestore || !selectedControl) return;
+    setLoadingWrite(true);
+
+    const formData = new FormData(e.currentTarget);
+    const updates = {
+      evidenceUrl: formData.get('url') as string,
+      evidenceNote: formData.get('note') as string,
+      lastUpdated: new Date().toISOString()
+    };
+
+    updateDoc(doc(firestore, 'controls', selectedControl.id), updates)
+      .then(() => {
+        toast({ title: "Preuve enregistrée", description: "Le dossier de conformité a été mis à jour." });
+        logActivity('Preuve liée', `Preuve ajoutée au contrôle ${selectedControl.controlId}`);
+        setIsEvidenceDialogOpen(false);
+      })
+      .finally(() => setLoadingWrite(false));
   };
 
   return (
@@ -62,9 +96,9 @@ export default function ControlsPage() {
           <p className="text-muted-foreground">{t('manageControls')}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleSuggestMappings} disabled={loading} className="gap-2">
+          <Button variant="outline" onClick={handleSuggestMappings} disabled={loadingAi} className="gap-2">
             <Sparkles className="size-4" />
-            {loading ? t('thinking') : t('suggestMappings')}
+            {loadingAi ? t('thinking') : t('suggestMappings')}
           </Button>
           <Button className="gap-2">
             <Plus className="size-4" />
@@ -90,18 +124,37 @@ export default function ControlsPage() {
                 <TableHead>ID</TableHead>
                 <TableHead>{t('description')}</TableHead>
                 <TableHead>{t('status')}</TableHead>
+                <TableHead>{t('evidence')}</TableHead>
+                <TableHead className="text-right">{t('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {MOCK_CONTROLS.map((control) => (
+              {loading ? (
+                <TableRow><TableCell colSpan={6} className="text-center py-10"><Loader2 className="size-6 animate-spin mx-auto" /></TableCell></TableRow>
+              ) : controls?.map((control: any) => (
                 <TableRow key={control.id}>
+                  <TableCell><Badge variant="outline">{control.framework}</Badge></TableCell>
+                  <TableCell className="font-mono text-xs font-bold">{control.controlId}</TableCell>
+                  <TableCell className="max-w-[300px] truncate">{control.description}</TableCell>
                   <TableCell>
-                    <Badge variant="outline">{control.framework}</Badge>
+                    <Badge className={control.status === 'Conforme' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}>
+                      {control.status}
+                    </Badge>
                   </TableCell>
-                  <TableCell className="font-mono text-sm font-semibold">{control.controlId}</TableCell>
-                  <TableCell>{control.description}</TableCell>
                   <TableCell>
-                    <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Conforme</Badge>
+                    {control.evidenceUrl ? (
+                      <a href={control.evidenceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary text-xs font-bold hover:underline">
+                        <ExternalLink className="size-3" /> Firndé
+                      </a>
+                    ) : (
+                      <span className="text-[10px] italic text-muted-foreground">Aucune preuve</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="sm" className="gap-2" onClick={() => { setSelectedControl(control); setIsEvidenceDialogOpen(true); }}>
+                      <LinkIcon className="size-3" />
+                      {t('linkEvidence')}
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -110,31 +163,32 @@ export default function ControlsPage() {
         </CardContent>
       </Card>
 
-      {mappings && (
-        <Card className="border-accent/20 bg-accent/5">
-          <CardHeader>
-            <CardTitle className="text-accent flex items-center gap-2">
-              <Sparkles className="size-5" />
-              {t('aiSuggestedMappings')}
-            </CardTitle>
-            <CardDescription>
-              {t('crossReferencesIdentified')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {mappings.mappings.map((mapping, idx) => (
-              <div key={idx} className="p-4 bg-card rounded-lg border border-border/50 shadow-sm flex flex-col gap-2">
-                <div className="flex items-center gap-3">
-                  <Badge variant="secondary">{mapping.control1.framework} {mapping.control1.controlId}</Badge>
-                  <span className="text-muted-foreground">↔</span>
-                  <Badge variant="secondary">{mapping.control2.framework} {mapping.control2.controlId}</Badge>
-                </div>
-                <p className="text-sm italic text-muted-foreground">{mapping.reasoning}</p>
+      <Dialog open={isEvidenceDialogOpen} onOpenChange={setIsEvidenceDialogOpen}>
+        <DialogContent>
+          <form onSubmit={handleUpdateEvidence}>
+            <DialogHeader>
+              <DialogTitle>{t('linkEvidence')} - {selectedControl?.controlId}</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="url">{t('evidenceUrl')}</Label>
+                <Input id="url" name="url" placeholder="https://..." defaultValue={selectedControl?.evidenceUrl} />
               </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
+              <div className="space-y-2">
+                <Label htmlFor="note">{t('evidenceNote')}</Label>
+                <Textarea id="note" name="note" placeholder="Note ou référence documentaire..." defaultValue={selectedControl?.evidenceNote} />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setIsEvidenceDialogOpen(false)}>{t('cancel')}</Button>
+              <Button type="submit" disabled={loadingWrite}>
+                {loadingWrite && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {t('save')}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }

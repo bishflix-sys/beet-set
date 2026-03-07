@@ -15,11 +15,9 @@ import {
   CartesianGrid, 
   Tooltip, 
   ResponsiveContainer, 
-  Cell,
-  PieChart,
-  Pie
+  Cell
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -35,7 +33,8 @@ export default function DashboardPage() {
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
 
-  const activeIncidentsCount = incidents?.filter(i => i.status !== 'Résolu').length || 0;
+  const activeIncidents = incidents?.filter(i => i.status !== 'Résolu') || [];
+  const nonCompliantControls = controls?.filter(c => c.status === 'Non conforme') || [];
   const complianceRate = controls ? Math.round((controls.filter(c => c.status === 'Conforme').length / (controls.length || 1)) * 100) || 0 : 75;
 
   const frameworkData = [
@@ -43,16 +42,6 @@ export default function DashboardPage() {
     { name: 'NIS2', value: 62, color: 'hsl(var(--primary) / 0.6)' },
     { name: 'Cyfun', value: 88, color: 'hsl(var(--primary) / 0.8)' },
   ];
-
-  const maturityData = [
-    { name: 'Niveau 1', value: 10 },
-    { name: 'Niveau 2', value: 25 },
-    { name: 'Niveau 3', value: 45 },
-    { name: 'Niveau 4', value: 15 },
-    { name: 'Niveau 5', value: 5 },
-  ];
-
-  const COLORS = ['#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe'];
 
   return (
     <AppLayout>
@@ -75,7 +64,7 @@ export default function DashboardPage() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
           { title: t('complianceOverview'), value: `${complianceRate}%`, sub: '+2% vs mois dernier', icon: Shield, trend: 'up' },
-          { title: t('activeIncidents'), value: activeIncidentsCount.toString(), sub: 'Nécessitant attention', icon: AlertCircle, trend: activeIncidentsCount > 0 ? 'down' : 'up', color: activeIncidentsCount > 0 ? 'text-destructive' : 'text-emerald-500' },
+          { title: t('activeIncidents'), value: activeIncidents.length.toString(), sub: 'Nécessitant attention', icon: AlertCircle, trend: activeIncidents.length > 0 ? 'down' : 'up', color: activeIncidents.length > 0 ? 'text-destructive' : 'text-emerald-500' },
           { title: t('auditReadiness'), value: 'Élevée', sub: `${controls?.length || 0} contrôles suivis`, icon: FileCheck, trend: 'neutral', color: 'text-primary' },
           { title: t('maturityLevels'), value: 'Niv. 3', sub: 'Objectif Niveau 4 (T4)', icon: Target, trend: 'up' },
         ].map((item, idx) => (
@@ -102,7 +91,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-10">
         <div className="lg:col-span-7 space-y-6">
-          <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl overflow-hidden">
+          <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl">
             <CardHeader className="border-b border-border/40 bg-accent/10">
               <div className="flex items-center justify-between">
                 <div>
@@ -113,30 +102,11 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="pt-8 h-[350px]">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={frameworkData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                <BarChart data={frameworkData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                  <XAxis 
-                    dataKey="name" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fontSize: 12, fontWeight: 500, fill: 'hsl(var(--muted-foreground))' }} 
-                  />
-                  <YAxis 
-                    unit="%" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} 
-                  />
-                  <Tooltip 
-                    cursor={{ fill: 'hsl(var(--accent))' }}
-                    contentStyle={{ 
-                      borderRadius: '12px', 
-                      border: 'none', 
-                      boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', 
-                      fontSize: '12px',
-                      fontWeight: 'bold'
-                    }}
-                  />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} />
+                  <YAxis unit="%" axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{ fill: 'hsl(var(--accent))' }} />
                   <Bar dataKey="value" radius={[8, 8, 0, 0]} barSize={40}>
                     {frameworkData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
@@ -144,6 +114,30 @@ export default function DashboardPage() {
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-destructive/5 border-destructive/20 shadow-xl overflow-hidden">
+            <CardHeader className="flex flex-row items-center gap-2">
+              <Bell className="size-5 text-destructive" />
+              <div>
+                <CardTitle className="text-lg font-bold">{t('complianceAlerts')}</CardTitle>
+                <CardDescription className="text-xs font-medium">Points d'attention critiques détectés.</CardDescription>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {activeIncidents.length > 0 ? activeIncidents.slice(0, 3).map((inc: any) => (
+                <div key={inc.id} className="flex items-center gap-4 p-4 bg-white/40 rounded-xl border border-destructive/10">
+                  <AlertTriangle className="size-5 text-destructive animate-pulse" />
+                  <div className="flex-1">
+                    <p className="text-sm font-bold">{inc.title}</p>
+                    <p className="text-xs text-muted-foreground">{inc.severity} - {inc.status}</p>
+                  </div>
+                  <Button variant="ghost" size="sm" className="text-xs">Traiter</Button>
+                </div>
+              )) : (
+                <p className="text-sm text-muted-foreground italic text-center py-6">{t('noAlerts')}</p>
+              )}
             </CardContent>
           </Card>
         </div>
