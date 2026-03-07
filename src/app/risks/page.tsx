@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Database, AlertTriangle, Loader2, Sparkles, BrainCircuit, Shield, Monitor, Server as ServerIcon, Cloud, HardDrive } from 'lucide-react';
+import { Plus, Database, AlertTriangle, Loader2, Sparkles, BrainCircuit, Shield, Monitor, Server as ServerIcon, Cloud, HardDrive, Play } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,6 +21,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { suggestRiskMitigation, RiskMitigationOutput } from '@/ai/flows/ai-risk-mitigation';
 import { useSearchParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 export default function RisksPage() {
   const { t } = useLanguage();
@@ -36,6 +37,7 @@ export default function RisksPage() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResult, setAiResult] = useState<RiskMitigationOutput | null>(null);
   const [activeTab, setActiveTab] = useState('assets');
+  const [creatingTask, setCreatingTask] = useState<number | null>(null);
 
   const assetsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'assets') : null, [firestore]);
   const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
@@ -95,6 +97,32 @@ export default function RisksPage() {
     }
   };
 
+  const createActionFromAi = async (measure: any, index: number) => {
+    if (!firestore || !auth?.currentUser) return;
+    setCreatingTask(index);
+    
+    const taskData = {
+      title: measure.measure,
+      assignedTo: 'Responsable Sécurité',
+      deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      priority: measure.difficulty === 'Élevée' ? 'Haute' : 'Moyenne',
+      status: 'À faire',
+      createdAt: serverTimestamp(),
+      createdBy: auth.currentUser.email,
+      source: 'IA Mitigation'
+    };
+
+    try {
+      await addDoc(collection(firestore, 'tasks'), taskData);
+      toast({ title: "Action planifiée", description: "La mesure a été ajoutée au plan d'action." });
+      logActivity('Action Planifiée', `Tâche créée depuis l'IA : ${taskData.title}`);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Erreur", description: "Impossible de créer la tâche." });
+    } finally {
+      setCreatingTask(null);
+    }
+  };
+
   const handleAddAsset = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!firestore) return;
@@ -110,6 +138,7 @@ export default function RisksPage() {
       confidentiality: parseInt(formData.get('confidentiality') as string || '1'),
       integrity: parseInt(formData.get('integrity') as string || '1'),
       availability: parseInt(formData.get('availability') as string || '1'),
+      status: 'Active',
       createdAt: serverTimestamp(),
     };
 
@@ -296,7 +325,7 @@ export default function RisksPage() {
                   <TableRow>
                     <TableHead className="px-6 h-12">{t('assetName')}</TableHead>
                     <TableHead>{t('assetType')}</TableHead>
-                    <TableHead>{t('location')}</TableHead>
+                    <TableHead>{t('healthStatus')}</TableHead>
                     <TableHead className="text-center">C-I-A</TableHead>
                     <TableHead>{t('criticality')}</TableHead>
                     <TableHead className="px-6">{t('owner')}</TableHead>
@@ -319,9 +348,9 @@ export default function RisksPage() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                          {asset.location === 'Cloud' ? <Cloud className="size-3 text-sky-500" /> : <ServerIcon className="size-3" />}
-                          {asset.location || 'N/A'}
+                        <div className="flex items-center gap-2">
+                          <div className={cn("size-2 rounded-full", asset.status === 'Active' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-orange-500')} />
+                          <span className="text-[10px] font-bold uppercase tracking-widest">{asset.status === 'Active' ? t('active') : t('warning')}</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
@@ -518,7 +547,19 @@ export default function RisksPage() {
                       <div key={idx} className="p-5 rounded-2xl border border-border/40 bg-white/50 hover:border-primary/30 transition-all flex flex-col gap-2">
                         <div className="flex justify-between items-center">
                           <span className="font-black text-sm text-foreground">{measure.measure}</span>
-                          <Badge variant="outline" className="text-[10px] font-bold border-primary/30 text-primary uppercase">{measure.type}</Badge>
+                          <div className="flex gap-2">
+                            <Badge variant="outline" className="text-[10px] font-bold border-primary/30 text-primary uppercase">{measure.type}</Badge>
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              className="h-6 px-2 text-[8px] font-black uppercase tracking-widest gap-1 border-primary/20 text-primary hover:bg-primary hover:text-white"
+                              disabled={creatingTask === idx}
+                              onClick={() => createActionFromAi(measure, idx)}
+                            >
+                              {creatingTask === idx ? <Loader2 className="size-2 animate-spin" /> : <Play className="size-2" />}
+                              {t('implementMeasure')}
+                            </Button>
+                          </div>
                         </div>
                         <span className="text-[10px] font-bold text-muted-foreground italic uppercase tracking-wider">Difficulté : {measure.difficulty}</span>
                       </div>

@@ -22,7 +22,8 @@ import {
   BarChart3,
   History,
   AlertCircle,
-  Check
+  Check,
+  ListTodo
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { useAuth, useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -139,6 +140,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       items: [
         { name: t('risks'), href: '/risks', icon: AlertTriangle },
         { name: t('incidents'), href: '/incidents', icon: Zap },
+        { name: t('actionPlan'), href: '/tasks', icon: ListTodo },
       ]
     },
     {

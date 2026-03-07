@@ -138,7 +138,18 @@ export const translations = {
     onPremise: 'Sur site',
     cloud: 'Cloud',
     pc: 'Poste PC',
-    server: 'Serveur'
+    server: 'Serveur',
+    actionPlan: 'Plan d\'Action',
+    tasks: 'Tâches de Sécurité',
+    addTask: 'Nouvelle tâche',
+    assignedTo: 'Assigné à',
+    deadline: 'Échéance',
+    priority: 'Priorité',
+    healthStatus: 'État de santé',
+    active: 'Actif',
+    warning: 'Alerte',
+    critical: 'Critique',
+    implementMeasure: 'Lancer l\'action'
   },
   wo: {
     appName: 'beet set',
@@ -276,7 +287,18 @@ export const translations = {
     onPremise: 'Ci biir',
     cloud: 'Cloud',
     pc: 'PC bi',
-    server: 'Serveur bi'
+    server: 'Serveur bi',
+    actionPlan: 'Yoonu jëf bi',
+    tasks: 'Liggeeyu karange',
+    addTask: 'Liggeey bu bees',
+    assignedTo: 'Ki ñu jox liggeey bi',
+    deadline: 'Waqtu bi mu war a pare',
+    priority: 'Lu bare solo',
+    healthStatus: 'Ni mu mel',
+    active: 'Mu ngi dox',
+    warning: 'Mëshëtu',
+    critical: 'Doy waar',
+    implementMeasure: 'Jëfe li ñu digle'
   }
 };
 
