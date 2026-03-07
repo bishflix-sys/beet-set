@@ -61,6 +61,15 @@ import { GrcTerminal } from './GrcTerminal';
 import { Badge } from './ui/badge';
 import { ScrollArea } from './ui/scroll-area';
 
+const SenegalFlag = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 3 2" className={cn("rounded-sm shadow-sm", className)} width="18" height="12">
+    <rect width="1" height="2" fill="#00853f"/>
+    <rect x="1" width="1" height="2" fill="#fdef42"/>
+    <rect x="2" width="1" height="2" fill="#e31b23"/>
+    <path d="M1.5 0.7l0.08 0.25h0.26l-0.21 0.15 0.08 0.25-0.21-0.15-0.21 0.15 0.08-0.25-0.21-0.15h0.26z" fill="#00853f"/>
+  </svg>
+);
+
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t, language, setLanguage } = useLanguage();
   const { auth } = useAuth();
@@ -142,8 +151,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <div className="size-9 bg-primary shadow-lg shadow-primary/30 rounded-xl flex items-center justify-center text-primary-foreground font-bold text-lg">
                 B
               </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-headline font-bold text-foreground leading-none">beet set</span>
+              <div className="flex flex-col flex-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-lg font-headline font-bold text-foreground leading-none">beet set</span>
+                  <SenegalFlag />
+                </div>
                 <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mt-1">GRC Platform</span>
               </div>
             </div>

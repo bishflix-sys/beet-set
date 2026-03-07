@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -11,6 +12,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { useLanguage } from '@/components/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
 import { Shield } from 'lucide-react';
+
+const SenegalFlag = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 3 2" className={className} width="24" height="16">
+    <rect width="1" height="2" fill="#00853f"/>
+    <rect x="1" width="1" height="2" fill="#fdef42"/>
+    <rect x="2" width="1" height="2" fill="#e31b23"/>
+    <path d="M1.5 0.7l0.08 0.25h0.26l-0.21 0.15 0.08 0.25-0.21-0.15-0.21 0.15 0.08-0.25-0.21-0.15h0.26z" fill="#00853f"/>
+  </svg>
+);
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -56,7 +66,10 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-accent/5 p-4">
-      <Card className="w-full max-w-md shadow-2xl border-border/40">
+      <Card className="w-full max-w-md shadow-2xl border-border/40 relative overflow-hidden">
+        <div className="absolute top-4 right-4">
+          <SenegalFlag />
+        </div>
         <CardHeader className="space-y-4 text-center">
           <div className="flex justify-center">
             <div className="size-12 bg-primary shadow-lg shadow-primary/30 rounded-2xl flex items-center justify-center text-primary-foreground font-bold text-2xl">
