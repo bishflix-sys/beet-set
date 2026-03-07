@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
@@ -21,11 +21,12 @@ import {
   UserCircle,
   BarChart3,
   History,
-  AlertCircle
+  AlertCircle,
+  Check
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { useAuth, useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit, doc, updateDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -60,6 +61,8 @@ import { cn } from '@/lib/utils';
 import { GrcTerminal } from './GrcTerminal';
 import { Badge } from './ui/badge';
 import { ScrollArea } from './ui/scroll-area';
+import { formatDistanceToNow } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 const SenegalFlag = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 3 2" className={cn("rounded-sm shadow-sm", className)} width="18" height="12">
@@ -78,17 +81,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const firestore = useFirestore();
 
-  const activeIncidentsQuery = useMemoFirebase(() => {
+  const notificationsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(
-      collection(firestore, 'incidents'), 
-      where('status', '!=', 'Résolu'),
-      orderBy('createdAt', 'desc'),
-      limit(5)
+      collection(firestore, 'notifications'), 
+      where('read', '==', false),
+      orderBy('timestamp', 'desc'),
+      limit(10)
     );
   }, [firestore]);
 
-  const { data: activeIncidents } = useCollection(activeIncidentsQuery);
+  const { data: notifications } = useCollection(notificationsQuery);
 
   useEffect(() => {
     if (!loading && !user && pathname !== '/login') {
@@ -101,6 +104,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       await signOut(auth);
       router.push('/login');
     }
+  };
+
+  const markNotificationRead = (id: string) => {
+    if (!firestore) return;
+    updateDoc(doc(firestore, 'notifications', id), { read: true });
   };
 
   if (loading) return (
@@ -236,7 +244,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="icon" className="relative rounded-xl hover:bg-accent/50 h-10 w-10">
                     <Bell className="size-5 text-muted-foreground" />
-                    {(activeIncidents?.length || 0) > 0 && (
+                    {(notifications?.length || 0) > 0 && (
                       <span className="absolute top-2 right-2 flex h-3 w-3">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive border-2 border-white"></span>
@@ -251,19 +259,32 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   </div>
                   <ScrollArea className="h-64">
                     <div className="p-2 space-y-1">
-                      {activeIncidents && activeIncidents.length > 0 ? activeIncidents.map((inc: any) => (
+                      {notifications && notifications.length > 0 ? notifications.map((notif: any) => (
                         <div 
-                          key={inc.id} 
-                          className="flex items-start gap-3 p-3 rounded-xl hover:bg-accent/40 cursor-pointer transition-colors border border-transparent hover:border-border/20"
-                          onClick={() => { router.push('/incidents'); }}
+                          key={notif.id} 
+                          className="flex items-start gap-3 p-3 rounded-xl hover:bg-accent/40 cursor-pointer transition-colors border border-transparent hover:border-border/20 group"
                         >
-                          <div className="size-8 bg-destructive/10 rounded-lg flex items-center justify-center shrink-0">
-                            <AlertCircle className="size-4 text-destructive" />
+                          <div className={cn("size-8 rounded-lg flex items-center justify-center shrink-0", 
+                            notif.type === 'incident' ? 'bg-destructive/10' : 
+                            notif.type === 'compliance' ? 'bg-emerald-100' : 'bg-primary/10'
+                          )}>
+                            {notif.type === 'incident' ? <AlertCircle className="size-4 text-destructive" /> : <ShieldCheck className="size-4 text-emerald-600" />}
                           </div>
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-xs font-bold leading-tight">{inc.title}</span>
-                            <span className="text-[10px] text-muted-foreground">{inc.severity} - {inc.status}</span>
+                          <div className="flex-1 flex flex-col gap-0.5">
+                            <span className="text-xs font-bold leading-tight">{notif.title}</span>
+                            <span className="text-[10px] text-muted-foreground line-clamp-1">{notif.message}</span>
+                            <span className="text-[9px] text-muted-foreground/60 mt-1">
+                              {notif.timestamp?.toDate ? formatDistanceToNow(notif.timestamp.toDate(), { addSuffix: true, locale: language === 'fr' ? fr : undefined }) : '...'}
+                            </span>
                           </div>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="size-6 opacity-0 group-hover:opacity-100" 
+                            onClick={(e) => { e.stopPropagation(); markNotificationRead(notif.id); }}
+                          >
+                            <Check className="size-3" />
+                          </Button>
                         </div>
                       )) : (
                         <div className="py-10 text-center text-xs text-muted-foreground italic">

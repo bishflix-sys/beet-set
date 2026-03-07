@@ -54,7 +54,10 @@
         "name": { "type": "string" },
         "type": { "type": "string" },
         "criticality": { "type": "string" },
-        "owner": { "type": "string" }
+        "owner": { "type": "string" },
+        "confidentiality": { "type": "number", "description": "Niveau de 1 à 4" },
+        "integrity": { "type": "number", "description": "Niveau de 1 à 4" },
+        "availability": { "type": "number", "description": "Niveau de 1 à 4" }
       },
       "required": ["name", "type", "criticality", "owner"]
     },
@@ -84,6 +87,19 @@
         "type": { "type": "string", "enum": ["info", "warning", "success", "error"] }
       },
       "required": ["userId", "action", "timestamp"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Une alerte système pour l'utilisateur.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["incident", "compliance", "system"] }
+      },
+      "required": ["title", "message", "read", "timestamp"]
     }
   },
   "auth": {
@@ -113,6 +129,10 @@
     "/activities/{activityId}": {
       "schema": "Activity",
       "description": "Journal d'activité global pour l'audit trail."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Alertes et notifications utilisateur."
     }
   }
 }

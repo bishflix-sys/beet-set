@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -22,8 +23,8 @@ const DEMO_CONTROLS = [
 ];
 
 const DEMO_ASSETS = [
-  { name: 'Base de données clients', type: 'Données', criticality: 'Critique', owner: 'DSI' },
-  { name: 'Serveur de messagerie', type: 'Infrastructure', criticality: 'Élevée', owner: 'Admin Réseau' },
+  { name: 'Base de données clients', type: 'Données', criticality: 'Critique', owner: 'DSI', confidentiality: 4, integrity: 4, availability: 3 },
+  { name: 'Serveur de messagerie', type: 'Infrastructure', criticality: 'Élevée', owner: 'Admin Réseau', confidentiality: 3, integrity: 3, availability: 4 },
 ];
 
 const DEMO_RISKS = [
@@ -41,6 +42,11 @@ const DEMO_POLICIES = [
   { title: 'Charte Informatique Utilisateurs', version: 'v1.0', status: 'En révision', lastReview: '2024-02-15' },
 ];
 
+const DEMO_NOTIFICATIONS = [
+  { title: 'Revue ISO 27001 due', message: 'La revue annuelle du SMSI doit être complétée.', read: false, type: 'compliance' },
+  { title: 'Alerte Incident Critique', message: 'Suspicion d\'exfiltration de données détectée.', read: false, type: 'incident' },
+];
+
 export function GrcTerminal() {
   const { t } = useLanguage();
   const firestore = useFirestore();
@@ -49,7 +55,7 @@ export function GrcTerminal() {
   const [isMinimized, setIsMinimized] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<TerminalLine[]>([
-    { type: 'output', text: 'beet set GRC OS v1.2.0 (Cyber-Defense Edition)' },
+    { type: 'output', text: 'beet set GRC OS v1.3.0 (Asset-Focus Edition)' },
     { type: 'output', text: 'Connecté au terminal sécurisé. Tapez /help pour les commandes de riposte.' }
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -107,8 +113,10 @@ export function GrcTerminal() {
         DEMO_INCIDENTS.forEach(i => addDoc(collection(firestore, 'incidents'), { ...i, createdAt: serverTimestamp() }));
         // Seed Policies
         DEMO_POLICIES.forEach(p => addDoc(collection(firestore, 'policies'), { ...p, createdAt: serverTimestamp() }));
+        // Seed Notifications
+        DEMO_NOTIFICATIONS.forEach(n => addDoc(collection(firestore, 'notifications'), { ...n, timestamp: serverTimestamp() }));
 
-        newLines.push({ type: 'output', text: 'Success: Environnement de démo complet injecté.' });
+        newLines.push({ type: 'output', text: 'Success: Environnement de démo complet injecté avec évaluations C-I-A.' });
         logActivity('Seeding Base', 'Importation initiale de l\'écosystème GRC.');
       }
     } else if (cmd.startsWith('/incident')) {

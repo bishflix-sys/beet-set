@@ -64,8 +64,10 @@ export default function DashboardPage() {
     riskCounts[key] = (riskCounts[key] || 0) + 1;
   });
 
-  const handleCellClick = (key: string) => {
-    setSelectedHeatmapCell(selectedHeatmapCell === key ? null : key);
+  const handleCellClick = (key: string, count: number) => {
+    if (count === 0) return;
+    const [likelihood, impact] = key.split('-');
+    router.push(`/risks?likelihood=${likelihood}&impact=${impact}`);
   };
 
   return (
@@ -167,11 +169,12 @@ export default function DashboardPage() {
                         return (
                           <div 
                             key={key} 
-                            onClick={() => handleCellClick(key)}
+                            onClick={() => handleCellClick(key, count)}
                             className={cn(
                               "aspect-square rounded-lg flex items-center justify-center text-[11px] font-black text-white transition-all hover:scale-105 cursor-pointer ring-offset-2 ring-primary/20",
                               getHeatmapColor(lik, imp),
-                              isSelected && "ring-4 scale-110 z-10"
+                              isSelected && "ring-4 scale-110 z-10",
+                              count === 0 && "opacity-40 cursor-default hover:scale-100"
                             )}
                             title={`Probabilité: ${lik}, Impact: ${imp} (${count} risques)`}
                           >

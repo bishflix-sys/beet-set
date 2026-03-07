@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
 import { useCollection, useFirestore, useMemoFirebase, useAuth } from '@/firebase';
@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Database, AlertTriangle, Loader2, Sparkles, BrainCircuit } from 'lucide-react';
+import { Plus, Database, AlertTriangle, Loader2, Sparkles, BrainCircuit, Shield } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,12 +20,14 @@ import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { suggestRiskMitigation, RiskMitigationOutput } from '@/ai/flows/ai-risk-mitigation';
+import { useSearchParams } from 'next/navigation';
 
 export default function RisksPage() {
   const { t } = useLanguage();
   const { toast } = useToast();
   const firestore = useFirestore();
   const { auth } = useAuth();
+  const searchParams = useSearchParams();
   
   const [isAssetDialogOpen, setIsAssetDialogOpen] = useState(false);
   const [isRiskDialogOpen, setIsRiskDialogOpen] = useState(false);
@@ -33,12 +35,30 @@ export default function RisksPage() {
   const [loading, setLoading] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResult, setAiResult] = useState<RiskMitigationOutput | null>(null);
+  const [activeTab, setActiveTab] = useState('assets');
 
   const assetsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'assets') : null, [firestore]);
   const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
 
   const { data: assets, loading: assetsLoading } = useCollection(assetsQuery);
   const { data: risks, loading: risksLoading } = useCollection(risksQuery);
+
+  useEffect(() => {
+    if (searchParams.get('likelihood') || searchParams.get('impact')) {
+      setActiveTab('risks');
+    }
+  }, [searchParams]);
+
+  const filteredRisks = React.useMemo(() => {
+    if (!risks) return [];
+    const lik = searchParams.get('likelihood');
+    const imp = searchParams.get('impact');
+    if (!lik && !imp) return risks;
+    return risks.filter((r: any) => 
+      (!lik || r.likelihood === parseInt(lik)) && 
+      (!imp || r.impact === parseInt(imp))
+    );
+  }, [risks, searchParams]);
 
   const logActivity = async (action: string, details: string) => {
     if (!firestore || !auth?.currentUser) return;
@@ -86,13 +106,16 @@ export default function RisksPage() {
       type: formData.get('type') as string,
       criticality: formData.get('criticality') as string,
       owner: formData.get('owner') as string,
+      confidentiality: parseInt(formData.get('confidentiality') as string || '1'),
+      integrity: parseInt(formData.get('integrity') as string || '1'),
+      availability: parseInt(formData.get('availability') as string || '1'),
       createdAt: serverTimestamp(),
     };
 
     addDoc(collection(firestore, 'assets'), assetData)
       .then(() => {
         toast({ title: "Actif ajouté", description: `${assetData.name} est maintenant suivi.` });
-        logActivity('Ajout Actif', `Nouvel actif critique : ${assetData.name}`);
+        logActivity('Ajout Actif', `Nouvel actif critique (C-I-A évalué) : ${assetData.name}`);
         setIsAssetDialogOpen(false);
       })
       .catch(async (err) => {
@@ -153,7 +176,7 @@ export default function RisksPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="assets" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="bg-card border border-border">
           <TabsTrigger value="assets" className="gap-2">
             <Database className="size-4" />
@@ -180,7 +203,7 @@ export default function RisksPage() {
                     {t('addAsset')}
                   </Button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent className="max-w-md">
                   <form onSubmit={handleAddAsset}>
                     <DialogHeader>
                       <DialogTitle>{t('addAsset')}</DialogTitle>
@@ -190,34 +213,58 @@ export default function RisksPage() {
                         <Label htmlFor="name">{t('assetName')}</Label>
                         <Input id="name" name="name" required />
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="type">{t('assetType')}</Label>
-                        <Select name="type" defaultValue="Données">
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Données">Données</SelectItem>
-                            <SelectItem value="Infrastructure">Infrastructure</SelectItem>
-                            <SelectItem value="Logiciel">Logiciel</SelectItem>
-                            <SelectItem value="Humain">Humain</SelectItem>
-                          </SelectContent>
-                        </Select>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="type">{t('assetType')}</Label>
+                          <Select name="type" defaultValue="Données">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Données">Données</SelectItem>
+                              <SelectItem value="Infrastructure">Infrastructure</SelectItem>
+                              <SelectItem value="Logiciel">Logiciel</SelectItem>
+                              <SelectItem value="Humain">Humain</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="criticality">{t('criticality')}</Label>
+                          <Select name="criticality" defaultValue="Moyenne">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Critique">Critique</SelectItem>
+                              <SelectItem value="Élevée">Élevée</SelectItem>
+                              <SelectItem value="Moyenne">Moyenne</SelectItem>
+                              <SelectItem value="Faible">Faible</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="criticality">{t('criticality')}</Label>
-                        <Select name="criticality" defaultValue="Moyenne">
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Critique">Critique</SelectItem>
-                            <SelectItem value="Élevée">Élevée</SelectItem>
-                            <SelectItem value="Moyenne">Moyenne</SelectItem>
-                            <SelectItem value="Faible">Faible</SelectItem>
-                          </SelectContent>
-                        </Select>
+                      
+                      <div className="p-4 bg-primary/5 rounded-xl border border-primary/10 space-y-4">
+                        <h4 className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                          <Shield className="size-3" />
+                          Évaluation C-I-A (ISO 27005)
+                        </h4>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="space-y-1">
+                            <Label className="text-[10px]">Confid. (1-4)</Label>
+                            <Input name="confidentiality" type="number" min="1" max="4" defaultValue="1" size={1} />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[10px]">Intégrité (1-4)</Label>
+                            <Input name="integrity" type="number" min="1" max="4" defaultValue="1" size={1} />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[10px]">Dispo. (1-4)</Label>
+                            <Input name="availability" type="number" min="1" max="4" defaultValue="1" size={1} />
+                          </div>
+                        </div>
                       </div>
+
                       <div className="space-y-2">
                         <Label htmlFor="owner">{t('owner')}</Label>
                         <Input id="owner" name="owner" required />
@@ -240,17 +287,25 @@ export default function RisksPage() {
                   <TableRow>
                     <TableHead>{t('assetName')}</TableHead>
                     <TableHead>{t('assetType')}</TableHead>
+                    <TableHead>C-I-A</TableHead>
                     <TableHead>{t('criticality')}</TableHead>
                     <TableHead>{t('owner')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {assetsLoading ? (
-                    <TableRow><TableCell colSpan={4} className="text-center py-10"><Loader2 className="size-6 animate-spin mx-auto text-muted-foreground" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={5} className="text-center py-10"><Loader2 className="size-6 animate-spin mx-auto text-muted-foreground" /></TableCell></TableRow>
                   ) : assets?.map((asset: any) => (
                     <TableRow key={asset.id}>
                       <TableCell className="font-medium">{asset.name}</TableCell>
                       <TableCell>{asset.type}</TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Badge variant="outline" className="text-[9px] px-1.5 h-4 font-mono">C:{asset.confidentiality || 1}</Badge>
+                          <Badge variant="outline" className="text-[9px] px-1.5 h-4 font-mono">I:{asset.integrity || 1}</Badge>
+                          <Badge variant="outline" className="text-[9px] px-1.5 h-4 font-mono">A:{asset.availability || 1}</Badge>
+                        </div>
+                      </TableCell>
                       <TableCell>
                         <Badge variant={asset.criticality === 'Critique' ? 'destructive' : asset.criticality === 'Élevée' ? 'default' : 'secondary'}>
                           {asset.criticality}
@@ -260,7 +315,7 @@ export default function RisksPage() {
                     </TableRow>
                   ))}
                   {!assetsLoading && assets?.length === 0 && (
-                    <TableRow><TableCell colSpan={4} className="text-center py-10 italic text-muted-foreground">Aucun actif enregistré.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={5} className="text-center py-10 italic text-muted-foreground">Aucun actif enregistré.</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>
@@ -274,6 +329,11 @@ export default function RisksPage() {
               <div>
                 <CardTitle>{t('riskRegistry')}</CardTitle>
                 <CardDescription>{t('riskMethodology')}</CardDescription>
+                {searchParams.get('likelihood') && (
+                  <Badge variant="secondary" className="mt-2" onClick={() => window.history.replaceState({}, '', '/risks')}>
+                    Filtre: Likelihood {searchParams.get('likelihood')} & Impact {searchParams.get('impact')} (Cliquer pour effacer)
+                  </Badge>
+                )}
               </div>
               
               <div className="flex gap-2">
@@ -362,7 +422,7 @@ export default function RisksPage() {
                 <TableBody>
                   {risksLoading ? (
                     <TableRow><TableCell colSpan={5} className="text-center py-10"><Loader2 className="size-6 animate-spin mx-auto text-muted-foreground" /></TableCell></TableRow>
-                  ) : risks?.map((risk: any) => (
+                  ) : filteredRisks?.map((risk: any) => (
                     <TableRow key={risk.id}>
                       <TableCell className="font-bold text-xs">{risk.assetName}</TableCell>
                       <TableCell className="font-medium">{risk.scenario}</TableCell>
@@ -380,7 +440,7 @@ export default function RisksPage() {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {!risksLoading && risks?.length === 0 && (
+                  {!risksLoading && filteredRisks?.length === 0 && (
                     <TableRow><TableCell colSpan={5} className="text-center py-10 italic text-muted-foreground">Aucun risque identifié.</TableCell></TableRow>
                   )}
                 </TableBody>
