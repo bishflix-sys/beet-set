@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -24,6 +25,7 @@ export default function ControlsPage() {
   const firestore = useFirestore();
   const { auth } = useAuth();
   
+  const [searchTerm, setSearchTerm] = useState('');
   const [loadingAi, setLoadingAi] = useState(false);
   const [loadingWrite, setLoadingWrite] = useState(false);
   const [mappings, setMappings] = useState<SuggestControlMappingsOutput | null>(null);
@@ -33,6 +35,15 @@ export default function ControlsPage() {
 
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
   const { data: controls, loading } = useCollection(controlsQuery);
+
+  const filteredControls = useMemo(() => {
+    if (!controls) return [];
+    return controls.filter((c: any) => 
+      c.controlId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.framework?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [controls, searchTerm]);
 
   const logActivity = async (action: string, details: string) => {
     if (!firestore || !auth?.currentUser) return;
@@ -117,7 +128,12 @@ export default function ControlsPage() {
           <div className="flex items-center gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input placeholder={t('filterControls')} className="pl-9" />
+              <Input 
+                placeholder={t('filterControls')} 
+                className="pl-9" 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
             </div>
           </div>
         </CardHeader>
@@ -136,7 +152,7 @@ export default function ControlsPage() {
             <TableBody>
               {loading ? (
                 <TableRow><TableCell colSpan={6} className="text-center py-10"><Loader2 className="size-6 animate-spin mx-auto" /></TableCell></TableRow>
-              ) : controls?.map((control: any) => (
+              ) : filteredControls?.map((control: any) => (
                 <TableRow key={control.id}>
                   <TableCell><Badge variant="outline">{control.framework}</Badge></TableCell>
                   <TableCell className="font-mono text-xs font-bold">{control.controlId}</TableCell>
@@ -163,10 +179,10 @@ export default function ControlsPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              {!loading && (!controls || controls.length === 0) && (
+              {!loading && filteredControls.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-10 italic text-muted-foreground">
-                    Aucun contrôle trouvé. Utilisez /seed dans le terminal pour commencer.
+                    Aucun contrôle trouvé.
                   </TableCell>
                 </TableRow>
               )}

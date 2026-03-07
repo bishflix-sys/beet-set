@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
@@ -20,11 +20,12 @@ import {
   LogOut,
   UserCircle,
   BarChart3,
-  History
+  History,
+  AlertCircle
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { useAuth, useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -50,8 +51,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel
 } from '@/components/ui/dropdown-menu';
+import { 
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { GrcTerminal } from './GrcTerminal';
+import { Badge } from './ui/badge';
+import { ScrollArea } from './ui/scroll-area';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t, language, setLanguage } = useLanguage();
@@ -63,7 +71,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const activeIncidentsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu'));
+    return query(
+      collection(firestore, 'incidents'), 
+      where('status', '!=', 'Résolu'),
+      orderBy('createdAt', 'desc'),
+      limit(5)
+    );
   }, [firestore]);
 
   const { data: activeIncidents } = useCollection(activeIncidentsQuery);
@@ -207,15 +220,48 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="relative rounded-xl hover:bg-accent/50 h-10 w-10">
-                <Bell className="size-5 text-muted-foreground" />
-                {(activeIncidents?.length || 0) > 0 && (
-                  <span className="absolute top-2 right-2 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive border-2 border-white"></span>
-                  </span>
-                )}
-              </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="icon" className="relative rounded-xl hover:bg-accent/50 h-10 w-10">
+                    <Bell className="size-5 text-muted-foreground" />
+                    {(activeIncidents?.length || 0) > 0 && (
+                      <span className="absolute top-2 right-2 flex h-3 w-3">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive border-2 border-white"></span>
+                      </span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 p-0 rounded-2xl shadow-2xl border-border/40" align="end">
+                  <div className="p-4 border-b border-border/20 flex items-center justify-between bg-accent/5">
+                    <span className="text-xs font-bold uppercase tracking-widest">{t('notifications')}</span>
+                    <Button variant="link" className="text-[10px] h-auto p-0">{t('markAllRead')}</Button>
+                  </div>
+                  <ScrollArea className="h-64">
+                    <div className="p-2 space-y-1">
+                      {activeIncidents && activeIncidents.length > 0 ? activeIncidents.map((inc: any) => (
+                        <div 
+                          key={inc.id} 
+                          className="flex items-start gap-3 p-3 rounded-xl hover:bg-accent/40 cursor-pointer transition-colors border border-transparent hover:border-border/20"
+                          onClick={() => { router.push('/incidents'); }}
+                        >
+                          <div className="size-8 bg-destructive/10 rounded-lg flex items-center justify-center shrink-0">
+                            <AlertCircle className="size-4 text-destructive" />
+                          </div>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-xs font-bold leading-tight">{inc.title}</span>
+                            <span className="text-[10px] text-muted-foreground">{inc.severity} - {inc.status}</span>
+                          </div>
+                        </div>
+                      )) : (
+                        <div className="py-10 text-center text-xs text-muted-foreground italic">
+                          {t('noNotifications')}
+                        </div>
+                      )}
+                    </div>
+                  </ScrollArea>
+                </PopoverContent>
+              </Popover>
               <div className="h-6 w-px bg-border/40 mx-2" />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

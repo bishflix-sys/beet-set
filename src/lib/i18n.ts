@@ -130,6 +130,10 @@ export const translations = {
     deletionWarning: 'Cette action est irréversible et supprimera tout votre historique.',
     dataProtectionOfficer: 'Délégué à la Protection des Données',
     contactDPO: 'Contacter le DPO',
+    riskHeatmap: 'Matrice des Risques (ISO 27005)',
+    notifications: 'Notifications',
+    markAllRead: 'Tout marquer comme lu',
+    noNotifications: 'Aucune nouvelle notification.',
   },
   wo: {
     appName: 'beet set',
@@ -259,6 +263,10 @@ export const translations = {
     deletionWarning: 'Lii mënul u daggat te dina fattal lepp li nga def.',
     dataProtectionOfficer: 'Boroom saytu sutura bi',
     contactDPO: 'Jokkook DPO bi',
+    riskHeatmap: 'Matrice u Risigue yi',
+    notifications: 'Xibaar yi',
+    markAllRead: 'Mbind lepp ni lu ñu jàng',
+    noNotifications: 'Amul xibaar yu bees.',
   }
 };
 
