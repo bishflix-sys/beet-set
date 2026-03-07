@@ -17,7 +17,7 @@ import {
   ResponsiveContainer, 
   Cell
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -40,9 +40,9 @@ export default function DashboardPage() {
   const complianceRate = controls ? Math.round((controls.filter((c: any) => c.status === 'Conforme').length / (controls.length || 1)) * 100) || 0 : 75;
 
   const frameworkData = [
-    { name: 'ISO 27002', value: complianceRate, color: 'hsl(var(--primary))' },
-    { name: 'NIS2', value: 62, color: 'hsl(var(--primary) / 0.6)' },
-    { name: 'Cyfun', value: 88, color: 'hsl(var(--primary) / 0.8)' },
+    { name: 'ISO 27001', value: 85, color: 'hsl(var(--primary))' },
+    { name: 'ISO 27002', value: complianceRate, color: 'hsl(var(--primary) / 0.6)' },
+    { name: 'ISO 27005', value: 92, color: 'hsl(var(--primary) / 0.8)' },
   ];
 
   return (
@@ -50,7 +50,7 @@ export default function DashboardPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-4xl font-bold tracking-tight text-foreground">{t('welcome')}</h1>
-          <p className="text-muted-foreground text-lg">Voici l'état actuel de votre conformité et de votre sécurité.</p>
+          <p className="text-muted-foreground text-lg">Pilotage de la conformité ISO 27001 / 27002 / 27005 en temps réel.</p>
         </div>
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="px-3 py-1 bg-white shadow-sm border-border/40 font-medium text-xs">
@@ -65,10 +65,10 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: t('complianceOverview'), value: `${complianceRate}%`, sub: '+2% vs mois dernier', icon: Shield, trend: 'up' },
+          { title: t('complianceOverview'), value: `${complianceRate}%`, sub: 'ISO 27002 Standard', icon: ShieldCheck, trend: 'up' },
           { title: t('activeIncidents'), value: activeIncidents?.length.toString() || '0', sub: 'Nécessitant attention', icon: AlertCircle, trend: (activeIncidents?.length || 0) > 0 ? 'down' : 'up', color: (activeIncidents?.length || 0) > 0 ? 'text-destructive' : 'text-emerald-500' },
-          { title: t('auditReadiness'), value: 'Élevée', sub: `${controls?.length || 0} contrôles suivis`, icon: FileCheck, trend: 'neutral', color: 'text-primary' },
-          { title: t('maturityLevels'), value: 'Niv. 3', sub: 'Objectif Niveau 4 (T4)', icon: Target, trend: 'up' },
+          { title: t('auditReadiness'), value: 'Élevée', sub: 'ISO 27001 Requirements', icon: FileCheck, trend: 'neutral', color: 'text-primary' },
+          { title: t('maturityLevels'), value: 'Niv. 3', sub: 'Objectif Niveau 4 (ISO 27005)', icon: Target, trend: 'up' },
         ].map((item, idx) => (
           <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
@@ -98,7 +98,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-lg font-bold">{t('complianceOverview')}</CardTitle>
-                  <CardDescription className="text-xs font-medium">{t('complianceDescription')}</CardDescription>
+                  <CardDescription className="text-xs font-medium">Maturité par standard ISO.</CardDescription>
                 </div>
               </div>
             </CardHeader>
