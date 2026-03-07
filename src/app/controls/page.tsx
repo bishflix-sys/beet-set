@@ -51,7 +51,7 @@ export default function ControlsPage() {
     setLoadingAi(true);
     try {
       const input = {
-        controls: controls.slice(0, 10).map(c => ({
+        controls: controls.slice(0, 10).map((c: any) => ({
           framework: c.framework as any,
           controlId: c.controlId,
           description: c.description
@@ -60,6 +60,7 @@ export default function ControlsPage() {
       const result = await suggestControlMappings(input);
       setMappings(result);
       toast({ title: "Analyse terminée", description: `${result.mappings.length} correspondances identifiées.` });
+      logActivity('Analyse IA', `Analyse sémantique effectuée sur ${controls.length} contrôles.`);
     } catch (error) {
       toast({ variant: "destructive", title: "Erreur IA", description: "Échec de l'analyse sémantique." });
     } finally {

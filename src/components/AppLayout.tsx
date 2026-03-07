@@ -23,7 +23,8 @@ import {
   History
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -58,6 +59,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useUser(auth);
   const pathname = usePathname();
   const router = useRouter();
+  const firestore = useFirestore();
+
+  const activeIncidentsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu'));
+  }, [firestore]);
+
+  const { data: activeIncidents } = useCollection(activeIncidentsQuery);
 
   useEffect(() => {
     if (!loading && !user && pathname !== '/login') {
@@ -200,7 +209,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-3">
               <Button variant="ghost" size="icon" className="relative rounded-xl hover:bg-accent/50 h-10 w-10">
                 <Bell className="size-5 text-muted-foreground" />
-                {activeIncidentsCount > 0 && <span className="absolute top-2.5 right-2.5 size-2 bg-destructive rounded-full border-2 border-white" />}
+                {(activeIncidents?.length || 0) > 0 && (
+                  <span className="absolute top-2 right-2 flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive border-2 border-white"></span>
+                  </span>
+                )}
               </Button>
               <div className="h-6 w-px bg-border/40 mx-2" />
               <DropdownMenu>
@@ -246,5 +260,3 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
-
-const activeIncidentsCount = 0; // Temporaire, sera extrait via Firestore

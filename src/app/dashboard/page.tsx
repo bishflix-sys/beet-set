@@ -5,7 +5,7 @@ import React from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
   BarChart, 
@@ -22,20 +22,22 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ActivityFeed } from '@/components/ActivityFeed';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
   const { t } = useLanguage();
   const firestore = useFirestore();
+  const router = useRouter();
 
   const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
+  const activeIncidentsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu')) : null, [firestore]);
 
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
+  const { data: activeIncidents } = useCollection(activeIncidentsQuery);
 
-  const activeIncidents = incidents?.filter(i => i.status !== 'Résolu') || [];
-  const nonCompliantControls = controls?.filter(c => c.status === 'Non conforme') || [];
-  const complianceRate = controls ? Math.round((controls.filter(c => c.status === 'Conforme').length / (controls.length || 1)) * 100) || 0 : 75;
+  const complianceRate = controls ? Math.round((controls.filter((c: any) => c.status === 'Conforme').length / (controls.length || 1)) * 100) || 0 : 75;
 
   const frameworkData = [
     { name: 'ISO 27002', value: complianceRate, color: 'hsl(var(--primary))' },
@@ -54,7 +56,7 @@ export default function DashboardPage() {
           <Badge variant="outline" className="px-3 py-1 bg-white shadow-sm border-border/40 font-medium text-xs">
             Audit en temps réel
           </Badge>
-          <Button size="sm" className="gap-2 shadow-lg shadow-primary/20 rounded-xl">
+          <Button size="sm" className="gap-2 shadow-lg shadow-primary/20 rounded-xl" onClick={() => router.push('/analytics')}>
             <ArrowUpRight className="size-4" />
             Rapport complet
           </Button>
@@ -64,7 +66,7 @@ export default function DashboardPage() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
           { title: t('complianceOverview'), value: `${complianceRate}%`, sub: '+2% vs mois dernier', icon: Shield, trend: 'up' },
-          { title: t('activeIncidents'), value: activeIncidents.length.toString(), sub: 'Nécessitant attention', icon: AlertCircle, trend: activeIncidents.length > 0 ? 'down' : 'up', color: activeIncidents.length > 0 ? 'text-destructive' : 'text-emerald-500' },
+          { title: t('activeIncidents'), value: activeIncidents?.length.toString() || '0', sub: 'Nécessitant attention', icon: AlertCircle, trend: (activeIncidents?.length || 0) > 0 ? 'down' : 'up', color: (activeIncidents?.length || 0) > 0 ? 'text-destructive' : 'text-emerald-500' },
           { title: t('auditReadiness'), value: 'Élevée', sub: `${controls?.length || 0} contrôles suivis`, icon: FileCheck, trend: 'neutral', color: 'text-primary' },
           { title: t('maturityLevels'), value: 'Niv. 3', sub: 'Objectif Niveau 4 (T4)', icon: Target, trend: 'up' },
         ].map((item, idx) => (
@@ -126,17 +128,20 @@ export default function DashboardPage() {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              {activeIncidents.length > 0 ? activeIncidents.slice(0, 3).map((inc: any) => (
+              {activeIncidents && activeIncidents.length > 0 ? activeIncidents.slice(0, 3).map((inc: any) => (
                 <div key={inc.id} className="flex items-center gap-4 p-4 bg-white/40 rounded-xl border border-destructive/10">
                   <AlertTriangle className="size-5 text-destructive animate-pulse" />
                   <div className="flex-1">
                     <p className="text-sm font-bold">{inc.title}</p>
                     <p className="text-xs text-muted-foreground">{inc.severity} - {inc.status}</p>
                   </div>
-                  <Button variant="ghost" size="sm" className="text-xs">Traiter</Button>
+                  <Button variant="ghost" size="sm" className="text-xs" onClick={() => router.push('/incidents')}>Traiter</Button>
                 </div>
               )) : (
-                <p className="text-sm text-muted-foreground italic text-center py-6">{t('noAlerts')}</p>
+                <div className="flex flex-col items-center justify-center py-10 text-center">
+                  <Shield className="size-10 text-emerald-500/30 mb-2" />
+                  <p className="text-sm text-muted-foreground italic">{t('noAlerts')}</p>
+                </div>
               )}
             </CardContent>
           </Card>

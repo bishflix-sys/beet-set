@@ -44,6 +44,18 @@
       },
       "required": ["scenario", "threat", "score", "treatment"]
     },
+    "Asset": {
+      "title": "Actif",
+      "description": "Un actif critique de l'entreprise (données, serveurs, etc.)",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "criticality": { "type": "string" },
+        "owner": { "type": "string" }
+      },
+      "required": ["name", "type", "criticality", "owner"]
+    },
     "Activity": {
       "title": "Activité Utilisateur",
       "description": "Journal des actions effectuées par les utilisateurs sur la plateforme.",
@@ -75,9 +87,13 @@
       "schema": "Risk",
       "description": "Registre des risques identifiés."
     },
+    "/assets/{assetId}": {
+      "schema": "Asset",
+      "description": "Inventaire des actifs critiques."
+    },
     "/activities/{activityId}": {
       "schema": "Activity",
-      "description": "Journal d'activité global."
+      "description": "Journal d'activité global pour l'audit trail."
     }
   }
 }
