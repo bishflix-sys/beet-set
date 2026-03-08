@@ -5,16 +5,15 @@ import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
 import { useCollection, useFirestore, useMemoFirebase, useAuth } from '@/firebase';
 import { collection, addDoc, serverTimestamp, updateDoc, doc } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Plus, AlertCircle, CheckCircle2, Clock, ShieldAlert, Loader2, Zap, ShieldCheck } from 'lucide-react';
+import { Plus, AlertCircle, CheckCircle2, Clock, ShieldAlert, Loader2, Zap, ShieldCheck, ClipboardCheck, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { suggestIncidentResponse, IncidentResponseOutput } from '@/ai/flows/ai-incident-response';
+import { generatePostMortem, PostMortemOutput } from '@/ai/flows/ai-post-mortem';
 
 export default function IncidentsPage() {
   const { t } = useLanguage();
@@ -24,9 +23,12 @@ export default function IncidentsPage() {
 
   const [riposteLoading, setRiposteLoading] = useState(false);
   const [executing, setExecuting] = useState(false);
+  const [postMortemLoading, setPostMortemLoading] = useState(false);
   const [selectedIncident, setSelectedIncident] = useState<any>(null);
   const [riposteResult, setRiposteResult] = useState<IncidentResponseOutput | null>(null);
+  const [postMortemResult, setPostMortemResult] = useState<PostMortemOutput | null>(null);
   const [isRiposteDialogOpen, setIsRiposteDialogOpen] = useState(false);
+  const [isPostMortemOpen, setIsPostMortemOpen] = useState(false);
 
   const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
   const { data: incidents, loading } = useCollection(incidentsQuery);
@@ -83,19 +85,36 @@ export default function IncidentsPage() {
     }
   };
 
+  const handlePostMortem = async (incident: any) => {
+    setSelectedIncident(incident);
+    setPostMortemLoading(true);
+    setIsPostMortemOpen(true);
+    setPostMortemResult(null);
+    try {
+      const result = await generatePostMortem({
+        incidentTitle: incident.title,
+        description: incident.description || "N/A",
+        riposteStrategy: incident.treatmentStrategy || "Actions de remédiation manuelles"
+      });
+      setPostMortemResult(result);
+    } catch (error) {
+      toast({ variant: "destructive", title: "Erreur Post-Mortem", description: "Échec de l'analyse IA." });
+    } finally {
+      setPostMortemLoading(false);
+    }
+  };
+
   const executeRiposte = async () => {
     if (!firestore || !selectedIncident || !riposteResult) return;
     setExecuting(true);
     
     try {
-      // Mettre à jour le statut de l'incident
       updateDoc(doc(firestore, 'incidents', selectedIncident.id), {
         status: 'En analyse',
         treatmentStrategy: riposteResult.strategy,
         riposteExecutedAt: serverTimestamp()
       });
 
-      // Logguer l'activité sévère
       await logActivity(
         'Riposte Exécutée', 
         `Confinement de type "${riposteResult.strategy}" appliqué sur l'incident ${selectedIncident.title}`,
@@ -201,7 +220,7 @@ export default function IncidentsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-right space-x-2">
-                    {inc.status !== 'Résolu' && (
+                    {inc.status !== 'Résolu' ? (
                       <Button 
                         variant="ghost" 
                         size="sm" 
@@ -211,9 +230,20 @@ export default function IncidentsPage() {
                         <ShieldAlert className="size-3" />
                         Riposte IA
                       </Button>
+                    ) : (
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="text-primary hover:bg-primary/10 gap-2"
+                        onClick={() => handlePostMortem(inc)}
+                      >
+                        <ClipboardCheck className="size-3" />
+                        Post-Mortem IA
+                      </Button>
                     )}
                     <Button variant="link" size="sm">{t('viewDetails')}</Button>
-                  </TableRow>
+                  </TableCell>
+                </TableRow>
               ))}
             </TableBody>
           </Table>
@@ -283,6 +313,53 @@ export default function IncidentsPage() {
               {executing ? <Loader2 className="size-4 animate-spin mr-2" /> : <ShieldCheck className="size-4 mr-2" />}
               EXÉCUTER LE CONFINEMENT
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isPostMortemOpen} onOpenChange={setIsPostMortemOpen}>
+        <DialogContent className="max-w-2xl rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <BrainCircuit className="size-5 text-primary" />
+              Analyse Post-Mortem IA - {selectedIncident?.title}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-6">
+            {postMortemLoading ? (
+              <div className="flex flex-col items-center justify-center py-12 gap-3">
+                <Loader2 className="size-8 animate-spin text-primary" />
+                <p className="text-xs font-black uppercase tracking-widest animate-pulse">Analyse rétrospective...</p>
+              </div>
+            ) : postMortemResult ? (
+              <div className="space-y-6">
+                <div className="p-5 bg-primary/5 rounded-2xl border border-primary/10">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-primary mb-2">Cause Racine</h4>
+                  <p className="text-sm leading-relaxed">{postMortemResult.rootCauseAnalysis}</p>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 bg-muted rounded-2xl">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Efficacité Riposte</h4>
+                    <div className="text-2xl font-black">{postMortemResult.effectivenessRating}/10</div>
+                  </div>
+                  <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-2">Leçons Apprises</h4>
+                    <ul className="text-[10px] space-y-1 list-disc pl-4 font-medium">
+                      {postMortemResult.lessonsLearned.map((l, i) => <li key={i}>{l}</li>)}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="p-5 bg-slate-900 text-slate-100 rounded-2xl">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Plan d'Amélioration ISO</h4>
+                  <p className="text-xs font-mono opacity-80 leading-relaxed">{postMortemResult.improvementPlan}</p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setIsPostMortemOpen(false)} className="rounded-xl px-8">Fermer</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

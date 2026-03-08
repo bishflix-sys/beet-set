@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageSquare, X, Send, Bot, User, Loader2, Sparkles } from 'lucide-react';
+import { MessageSquare, X, Send, Bot, User, Loader2, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import { useLanguage } from './LanguageContext';
 interface Message {
   role: 'user' | 'model';
   content: string;
+  audioUrl?: string;
 }
 
 export function GrcAssistant() {
@@ -21,7 +22,9 @@ export function GrcAssistant() {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -42,9 +45,22 @@ export function GrcAssistant() {
     try {
       const result = await askCyberAssistant({
         message: userMessage,
-        history: messages.slice(-4).map(m => ({ role: m.role, content: m.content }))
+        history: messages.slice(-4).map(m => ({ role: m.role, content: m.content })),
+        enableVoice: voiceEnabled
       });
-      setMessages(prev => [...prev, { role: 'model', content: result.reply }]);
+      
+      setMessages(prev => [...prev, { 
+        role: 'model', 
+        content: result.reply, 
+        audioUrl: result.audioDataUri 
+      }]);
+
+      if (voiceEnabled && result.audioDataUri) {
+        if (audioRef.current) {
+          audioRef.current.src = result.audioDataUri;
+          audioRef.current.play();
+        }
+      }
     } catch (error) {
       setMessages(prev => [...prev, { role: 'model', content: "Désolé, je rencontre une difficulté technique. Veuillez réessayer." }]);
     } finally {
@@ -54,16 +70,28 @@ export function GrcAssistant() {
 
   return (
     <div className="fixed bottom-6 right-24 z-50">
+      <audio ref={audioRef} className="hidden" />
       {isOpen ? (
         <Card className="w-80 md:w-96 h-[500px] shadow-2xl border-primary/20 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
           <CardHeader className="p-4 bg-primary text-primary-foreground flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Bot className="size-4" />
-              Assistant Cyber GRC
-            </CardTitle>
-            <Button variant="ghost" size="icon" className="size-6 text-primary-foreground hover:bg-white/20" onClick={() => setIsOpen(false)}>
-              <X className="size-4" />
-            </Button>
+              <CardTitle className="text-sm font-bold">Assistant Cyber GRC</CardTitle>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="size-6 text-primary-foreground hover:bg-white/20" 
+                onClick={() => setVoiceEnabled(!voiceEnabled)}
+                title={voiceEnabled ? "Désactiver la voix" : "Activer la voix"}
+              >
+                {voiceEnabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+              </Button>
+              <Button variant="ghost" size="icon" className="size-6 text-primary-foreground hover:bg-white/20" onClick={() => setIsOpen(false)}>
+                <X className="size-4" />
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="flex-1 p-0 overflow-hidden bg-accent/5">
             <ScrollArea ref={scrollRef} className="h-full p-4">
@@ -81,6 +109,21 @@ export function GrcAssistant() {
                     </div>
                     <div className={cn("p-3 rounded-2xl text-xs max-w-[80%] leading-relaxed", m.role === 'user' ? "bg-primary text-primary-foreground" : "bg-white border shadow-sm")}>
                       {m.content}
+                      {m.audioUrl && (
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="size-5 ml-2 mt-1" 
+                          onClick={() => {
+                            if (audioRef.current) {
+                              audioRef.current.src = m.audioUrl!;
+                              audioRef.current.play();
+                            }
+                          }}
+                        >
+                          <Volume2 className="size-3" />
+                        </Button>
+                      )}
                     </div>
                   </div>
                 ))}

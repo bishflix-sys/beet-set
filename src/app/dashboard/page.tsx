@@ -1,7 +1,6 @@
-
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -19,18 +18,21 @@ import {
   PieChart,
   Pie
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Monitor, Server as ServerIcon, Cloud } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Monitor, Server as ServerIcon, Cloud, Newspaper, Loader2, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ActivityFeed } from '@/components/ActivityFeed';
 import { useRouter } from 'next/navigation';
+import { generateThreatIntel, ThreatIntelOutput } from '@/ai/flows/ai-threat-intel';
 
 export default function DashboardPage() {
   const { t } = useLanguage();
   const firestore = useFirestore();
   const router = useRouter();
   const [selectedHeatmapCell, setSelectedHeatmapCell] = useState<string | null>(null);
+  const [threatIntel, setThreatIntel] = useState<ThreatIntelOutput | null>(null);
+  const [intelLoading, setIntelLoading] = useState(false);
 
   const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
@@ -43,6 +45,21 @@ export default function DashboardPage() {
   const { data: risks } = useCollection(risksQuery);
   const { data: assets } = useCollection(assetsQuery);
   const { data: activeIncidents } = useCollection(activeIncidentsQuery);
+
+  useEffect(() => {
+    const fetchThreatIntel = async () => {
+      setIntelLoading(true);
+      try {
+        const result = await generateThreatIntel({ industry: 'Finance/Souverain', region: 'Sénégal/CEDEAO' });
+        setThreatIntel(result);
+      } catch (e) {
+        console.error("Threat Intel failed", e);
+      } finally {
+        setIntelLoading(false);
+      }
+    };
+    fetchThreatIntel();
+  }, []);
 
   const complianceRate = controls && controls.length > 0 
     ? Math.round((controls.filter((c: any) => c.status === 'Conforme').length / controls.length) * 100) 
@@ -207,39 +224,39 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
-              <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
-                <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest">
-                  <Monitor className="size-5 text-primary" />
-                  Inventaire PC & Serveurs
+            <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-xl rounded-[2.5rem] overflow-hidden">
+              <CardHeader className="bg-slate-950/50 pb-4 border-b border-slate-800 flex flex-row items-center justify-between">
+                <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-widest text-emerald-500">
+                  <Newspaper className="size-4" />
+                  Threat Intelligence (5.7)
                 </CardTitle>
+                <Badge variant="outline" className="text-[8px] border-emerald-500/30 text-emerald-400">Live AI Feed</Badge>
               </CardHeader>
-              <CardContent className="h-[250px] flex items-center justify-center">
-                {assetDistribution.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={assetDistribution}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={90}
-                        paddingAngle={8}
-                        dataKey="value"
-                      >
-                        {assetDistribution.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip 
-                        contentStyle={{ borderRadius: '20px', border: 'none', boxShadow: '0 20px 40px -10px rgb(0 0 0 / 0.1)' }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
+              <CardContent className="p-6">
+                {intelLoading ? (
+                  <div className="flex flex-col items-center justify-center py-12 gap-3">
+                    <Loader2 className="size-8 animate-spin text-emerald-500" />
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 animate-pulse">Scanning Global Menaces...</p>
+                  </div>
+                ) : threatIntel ? (
+                  <div className="space-y-4">
+                    {threatIntel.trendingThreats.slice(0, 2).map((threat, i) => (
+                      <div key={i} className="p-3 bg-slate-950/40 border border-slate-800 rounded-2xl hover:border-emerald-500/30 transition-colors group">
+                        <div className="flex justify-between items-start mb-1">
+                          <span className="text-xs font-black text-slate-200">{threat.title}</span>
+                          <Badge className={cn("text-[8px] h-4", threat.severity === 'Haute' ? 'bg-red-500' : 'bg-orange-500')}>{threat.severity}</Badge>
+                        </div>
+                        <p className="text-[10px] text-slate-400 leading-relaxed line-clamp-2">{threat.description}</p>
+                      </div>
+                    ))}
+                    <div className="pt-2">
+                      <p className="text-[9px] text-emerald-400 font-mono italic opacity-70">Expert Advice: {threatIntel.generalAdvisory.substring(0, 100)}...</p>
+                    </div>
+                  </div>
                 ) : (
-                  <div className="text-center space-y-2 opacity-40">
-                    <ServerIcon className="size-10 mx-auto" />
-                    <p className="text-xs font-black uppercase tracking-widest italic">Aucun actif PC/Serveur</p>
+                  <div className="flex items-center gap-3 p-4 bg-slate-950/20 border border-dashed border-slate-800 rounded-2xl">
+                    <Info className="size-4 text-slate-600" />
+                    <p className="text-[10px] text-slate-500 font-bold italic">Indisponible temporairement.</p>
                   </div>
                 )}
               </CardContent>
