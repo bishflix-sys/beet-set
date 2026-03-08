@@ -138,7 +138,9 @@ export const translations = {
     scanNow: 'Lancer le scan',
     openVulns: 'Failles Ouvertes',
     remediationPlan: 'Plan de Correction',
-    cveDatabase: 'Registre CVE'
+    cveDatabase: 'Registre CVE',
+    activityLog: 'Journal des activités système.',
+    filterAudit: 'Filtrer le journal...'
   },
   wo: {
     appName: 'beet set',
@@ -276,7 +278,9 @@ export const translations = {
     scanNow: 'Lancer scan bi',
     openVulns: 'Failles yu bari solo',
     remediationPlan: 'Faj failles yi',
-    cveDatabase: 'CVE Registre'
+    cveDatabase: 'CVE Registre',
+    activityLog: 'Li ñu def ci biir système bi.',
+    filterAudit: 'Wër ci journal bi...'
   }
 };
 
