@@ -120,51 +120,51 @@ export default function ProfilePage() {
 
         <Tabs defaultValue="overview" className="w-full">
           <TabsList className="bg-transparent border-b border-border/40 w-full justify-start rounded-none h-auto p-0 gap-6">
-            <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent pb-4 px-2">
+            <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent pb-4 px-2 text-sm font-bold uppercase tracking-widest">
               Vue d'ensemble
             </TabsTrigger>
-            <TabsTrigger value="privacy" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent pb-4 px-2">
+            <TabsTrigger value="privacy" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent pb-4 px-2 text-sm font-bold uppercase tracking-widest">
               {t('privacyTitle')}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="mt-8">
             <div className="grid gap-6 md:grid-cols-2">
-              <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl">
-                <CardHeader>
+              <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
+                <CardHeader className="bg-accent/5 border-b border-border/20">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <ShieldCheck className="size-5 text-primary" />
                     {t('profileStats')}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between items-center p-3 bg-accent/5 rounded-xl border border-border/20">
+                <CardContent className="space-y-4 p-6">
+                  <div className="flex justify-between items-center p-4 bg-primary/5 rounded-2xl border border-primary/10">
                     <span className="text-sm font-medium">Contrôles validés</span>
-                    <span className="text-xl font-bold">14</span>
+                    <span className="text-xl font-black">14</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-accent/5 rounded-xl border border-border/20">
+                  <div className="flex justify-between items-center p-4 bg-accent/5 rounded-2xl border border-border/20">
                     <span className="text-sm font-medium">Risques analysés</span>
-                    <span className="text-xl font-bold">8</span>
+                    <span className="text-xl font-black">8</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-accent/5 rounded-xl border border-border/20">
-                    <span className="text-sm font-medium">Incidents résolus</span>
-                    <span className="text-xl font-bold">5</span>
+                  <div className="flex justify-between items-center p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                    <span className="text-sm font-medium text-emerald-700">Incidents résolus</span>
+                    <span className="text-xl font-black text-emerald-700">5</span>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl">
-                <CardHeader>
+              <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
+                <CardHeader className="bg-accent/5 border-b border-border/20">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Activity className="size-5 text-accent" />
                     {t('userActivity')}
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-6">
                   <div className="space-y-4">
                     {myActivities?.length ? myActivities.map((act: any) => (
                       <div key={act.id} className="flex flex-col gap-1 pb-4 border-b border-border/20 last:border-0 last:pb-0">
-                        <span className="text-xs font-bold uppercase tracking-widest text-primary">{act.action}</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-primary">{act.action}</span>
                         <p className="text-xs text-muted-foreground">{act.details}</p>
                       </div>
                     )) : <p className="text-xs italic text-muted-foreground">Aucune activité enregistrée.</p>}
@@ -176,31 +176,31 @@ export default function ProfilePage() {
 
           <TabsContent value="privacy" className="mt-8">
             <div className="grid gap-6">
-              <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl border-l-4 border-l-primary">
-                <CardHeader>
+              <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl border-l-4 border-l-primary rounded-[2.5rem] overflow-hidden">
+                <CardHeader className="bg-accent/5 border-b border-border/20">
                   <div className="flex items-center gap-2 mb-2">
                     <Lock className="size-5 text-primary" />
                     <CardTitle className="text-lg">{t('privacyTitle')}</CardTitle>
                   </div>
                   <CardDescription>
-                    Gérez vos droits conformément au Règlement Général sur la Protection des Données (RGPD).
+                    Gérez vos droits conformément au Règlement Général sur la Protection des Données (RGPD) et à la loi APDP (Sénégal).
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-4 bg-primary/5 rounded-2xl border border-primary/10">
+                <CardContent className="space-y-6 p-8">
+                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 bg-primary/5 rounded-[2rem] border border-primary/10">
                     <div className="space-y-1">
-                      <h4 className="font-bold flex items-center gap-2">
+                      <h4 className="font-bold flex items-center gap-2 text-primary">
                         <Download className="size-4" />
                         {t('dataPortability')}
                       </h4>
-                      <p className="text-xs text-muted-foreground">Obtenez une copie de toutes les données personnelles que nous stockons pour vous.</p>
+                      <p className="text-xs text-muted-foreground">Obtenez une copie de toutes les données personnelles que nous stockons pour vous en format JSON.</p>
                     </div>
-                    <Button onClick={handleExportData} variant="outline" className="gap-2">
+                    <Button onClick={handleExportData} variant="outline" className="gap-2 rounded-xl">
                       {t('exportMyData')}
                     </Button>
                   </div>
 
-                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-4 bg-destructive/5 rounded-2xl border border-destructive/10">
+                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 bg-destructive/5 rounded-[2rem] border border-destructive/10">
                     <div className="space-y-1">
                       <h4 className="font-bold flex items-center gap-2 text-destructive">
                         <Trash2 className="size-4" />
@@ -208,33 +208,33 @@ export default function ProfilePage() {
                       </h4>
                       <p className="text-xs text-muted-foreground">{t('deletionWarning')}</p>
                     </div>
-                    <Button onClick={handleRequestDeletion} variant="destructive" className="gap-2">
+                    <Button onClick={handleRequestDeletion} variant="destructive" className="gap-2 rounded-xl">
                       {t('requestDeletion')}
                     </Button>
                   </div>
 
-                  <div className="p-4 bg-muted/50 rounded-2xl border border-border/40 flex gap-4">
-                    <Info className="size-5 text-primary shrink-0" />
+                  <div className="p-6 bg-muted/50 rounded-[2rem] border border-border/40 flex gap-4">
+                    <Info className="size-6 text-primary shrink-0" />
                     <div className="space-y-2">
                       <h4 className="text-sm font-bold">{t('dataProtectionOfficer')}</h4>
-                      <p className="text-xs text-muted-foreground">Pour toute question concernant vos données, vous pouvez contacter notre DPO.</p>
-                      <Button variant="link" className="p-0 h-auto text-xs">dpo@beetset.grc</Button>
+                      <p className="text-xs text-muted-foreground">Pour toute question concernant vos données ou la souveraineté de l'hébergement, vous pouvez contacter notre DPO.</p>
+                      <Button variant="link" className="p-0 h-auto text-xs font-bold text-primary">dpo@beetset.grc</Button>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-amber-50/50 border-amber-200">
+              <Card className="bg-amber-50/50 border-amber-200 rounded-[2rem]">
                 <CardHeader>
                   <div className="flex items-center gap-2">
                     <ShieldAlert className="size-5 text-amber-600" />
-                    <CardTitle className="text-lg text-amber-900">Information Sécurité</CardTitle>
+                    <CardTitle className="text-lg text-amber-900">Information Sécurité & Résidence</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-amber-800 leading-relaxed">
-                    Toutes vos activités sur la plateforme sont journalisées dans un but d'audit de sécurité et de conformité ISO 27001. 
-                    Ces journaux sont conservés pendant une durée de 1 an avant d'être archivés de manière anonyme.
+                  <p className="text-sm text-amber-800 leading-relaxed italic">
+                    "beet set" garantit que toutes les données de gouvernance et les logs d'audit sont hébergés sur une infrastructure souveraine. 
+                    Toutes vos activités sont journalisées de manière immuable pour répondre aux exigences de la clause 12.4 de l'ISO 27001.
                   </p>
                 </CardContent>
               </Card>
