@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
@@ -24,7 +24,8 @@ import {
   AlertCircle,
   Check,
   ListTodo,
-  Library
+  Library,
+  Users
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { useAuth, useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -61,7 +62,6 @@ import {
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { GrcTerminal } from './GrcTerminal';
-import { Badge } from './ui/badge';
 import { ScrollArea } from './ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -141,6 +141,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       label: t('navOperations'),
       items: [
         { name: t('risks'), href: '/risks', icon: AlertTriangle },
+        { name: t('vendors'), href: '/vendors', icon: Users },
         { name: t('incidents'), href: '/incidents', icon: Zap },
         { name: t('actionPlan'), href: '/tasks', icon: ListTodo },
       ]

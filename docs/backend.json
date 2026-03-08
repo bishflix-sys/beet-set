@@ -55,11 +55,26 @@
         "type": { "type": "string" },
         "criticality": { "type": "string" },
         "owner": { "type": "string" },
-        "confidentiality": { "type": "number", "description": "Niveau de 1 à 4" },
-        "integrity": { "type": "number", "description": "Niveau de 1 à 4" },
-        "availability": { "type": "number", "description": "Niveau de 1 à 4" }
+        "confidentiality": { "type": "number" },
+        "integrity": { "type": "number" },
+        "availability": { "type": "number" },
+        "status": { "type": "string" }
       },
       "required": ["name", "type", "criticality", "owner"]
+    },
+    "Vendor": {
+      "title": "Fournisseur / Tiers",
+      "description": "Un partenaire ou fournisseur ayant accès au SI.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "service": { "type": "string" },
+        "riskLevel": { "type": "string", "enum": ["Critique", "Élevé", "Moyen", "Faible"] },
+        "status": { "type": "string", "enum": ["Approuvé", "En évaluation", "Risqué", "Bloqué"] },
+        "lastAudit": { "type": "string", "format": "date" },
+        "contactEmail": { "type": "string" }
+      },
+      "required": ["name", "service", "status"]
     },
     "Policy": {
       "title": "Politique",
@@ -87,52 +102,18 @@
         "type": { "type": "string", "enum": ["info", "warning", "success", "error"] }
       },
       "required": ["userId", "action", "timestamp"]
-    },
-    "Notification": {
-      "title": "Notification",
-      "description": "Une alerte système pour l'utilisateur.",
-      "type": "object",
-      "properties": {
-        "title": { "type": "string" },
-        "message": { "type": "string" },
-        "read": { "type": "boolean" },
-        "timestamp": { "type": "string", "format": "date-time" },
-        "type": { "type": "string", "enum": ["incident", "compliance", "system"] }
-      },
-      "required": ["title", "message", "read", "timestamp"]
     }
   },
   "auth": {
     "providers": ["google.com", "password"]
   },
   "firestore": {
-    "/controls/{controlId}": {
-      "schema": "Control",
-      "description": "Collection des contrôles de sécurité."
-    },
-    "/incidents/{incidentId}": {
-      "schema": "Incident",
-      "description": "Journal des incidents de sécurité."
-    },
-    "/risks/{riskId}": {
-      "schema": "Risk",
-      "description": "Registre des risques identifiés."
-    },
-    "/assets/{assetId}": {
-      "schema": "Asset",
-      "description": "Inventaire des actifs critiques."
-    },
-    "/policies/{policyId}": {
-      "schema": "Policy",
-      "description": "Registre des politiques de sécurité."
-    },
-    "/activities/{activityId}": {
-      "schema": "Activity",
-      "description": "Journal d'activité global pour l'audit trail."
-    },
-    "/notifications/{notificationId}": {
-      "schema": "Notification",
-      "description": "Alertes et notifications utilisateur."
-    }
+    "/controls/{controlId}": { "schema": "Control", "description": "Contrôles ISO" },
+    "/incidents/{incidentId}": { "schema": "Incident", "description": "Journal incidents" },
+    "/risks/{riskId}": { "schema": "Risk", "description": "Registre risques" },
+    "/assets/{assetId}": { "schema": "Asset", "description": "Inventaire actifs" },
+    "/vendors/{vendorId}": { "schema": "Vendor", "description": "Gestion des tiers" },
+    "/policies/{policyId}": { "schema": "Policy", "description": "Registre politiques" },
+    "/activities/{activityId}": { "schema": "Activity", "description": "Audit trail" }
   }
 }
