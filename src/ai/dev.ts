@@ -12,3 +12,4 @@ import '@/ai/flows/ai-threat-intel.ts';
 import '@/ai/flows/ai-post-mortem.ts';
 import '@/ai/flows/ai-vendor-assessment.ts';
 import '@/ai/flows/ai-vulnerability-scanner.ts';
+import '@/ai/flows/ai-executive-report.ts';

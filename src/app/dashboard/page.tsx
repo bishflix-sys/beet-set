@@ -17,7 +17,7 @@ import {
   ResponsiveContainer, 
   Cell,
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle, Zap, ListTodo, Calendar, Database, ShieldAlert } from 'lucide-react';
+import { ShieldCheck, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Grid3X3, Newspaper, Loader2, Zap, Flag, CheckCircle2, Circle, Calendar, ShieldAlert, Monitor, Server, Cpu } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -37,12 +37,14 @@ export default function DashboardPage() {
   const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
   const activeIncidentsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu')) : null, [firestore]);
   const vulnsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'vulnerabilities') : null, [firestore]);
+  const assetsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'assets') : null, [firestore]);
 
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
   const { data: risks } = useCollection(risksQuery);
   const { data: activeIncidents } = useCollection(activeIncidentsQuery);
   const { data: vulns } = useCollection(vulnsQuery);
+  const { data: assets } = useCollection(assetsQuery);
 
   useEffect(() => {
     const fetchThreatIntel = async () => {
@@ -64,18 +66,12 @@ export default function DashboardPage() {
     return Math.round((controls.filter((c: any) => c.status === 'Conforme').length / controls.length) * 100);
   }, [controls]);
 
-  const evidenceCoverage = useMemo(() => {
-    if (!controls || controls.length === 0) return 0;
-    return Math.round((controls.filter((c: any) => c.evidenceUrl).length / controls.length) * 100);
-  }, [controls]);
-
   const securityScore = useMemo(() => {
     let score = complianceRate;
     if (activeIncidents && activeIncidents.length > 0) score -= (activeIncidents.length * 5);
     if (risks && risks.length > 0) score -= (risks.filter((r: any) => r.score >= 15).length * 3);
-    if (vulns && vulns.length > 0) score -= (vulns.filter((v: any) => v.status !== 'Corrigée').length * 2);
     return Math.max(0, Math.min(100, score));
-  }, [complianceRate, activeIncidents, risks, vulns]);
+  }, [complianceRate, activeIncidents, risks]);
 
   const frameworkData = [
     { name: 'ISO 27001', value: 85, color: 'hsl(var(--primary))' },
@@ -84,17 +80,15 @@ export default function DashboardPage() {
   ];
 
   const certificationSteps = [
-    { label: "Périmètre & Politique", status: "completed", date: "Jan 2024" },
-    { label: "Inventaire des Actifs", status: "completed", date: "Fév 2024" },
-    { label: "Analyse des Risques", status: "completed", date: "Mar 2024" },
-    { label: "Génération SoA", status: "in-progress", date: "Avr 2024" },
-    { label: "Implémentation Contrôles", status: "pending", date: "Mai 2024" },
-    { label: "Audit Interne", status: "pending", date: "Juin 2024" },
-    { label: "Audit de Certification", status: "pending", date: "Juil 2024" },
+    { label: "Périmètre & Politique", status: "completed" },
+    { label: "Analyse Risques", status: "completed" },
+    { label: "Génération SoA", status: "in-progress" },
+    { label: "Implémentation", status: "pending" },
+    { label: "Audit Externe", status: "pending" },
   ];
 
-  const heatmapMatrix = [5, 4, 3, 2, 1]; // Y-axis (Impact)
-  const heatmapCols = [1, 2, 3, 4, 5]; // X-axis (Likelihood)
+  const heatmapMatrix = [5, 4, 3, 2, 1];
+  const heatmapCols = [1, 2, 3, 4, 5];
 
   const getHeatmapColor = (likelihood: number, impact: number) => {
     const score = likelihood * impact;
@@ -110,10 +104,6 @@ export default function DashboardPage() {
     riskCounts[key] = (riskCounts[key] || 0) + 1;
   });
 
-  const handleCellClick = (l: number, i: number) => {
-    router.push(`/risks?likelihood=${l}&impact=${i}`);
-  };
-
   return (
     <AppLayout>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -122,13 +112,13 @@ export default function DashboardPage() {
           <p className="text-muted-foreground text-lg font-medium">Pilotage souverain de la certification et de la résilience cyber.</p>
         </div>
         <div className="flex items-center gap-4">
-          <Card className="flex items-center gap-4 px-6 py-3 bg-primary/10 backdrop-blur rounded-2xl border-primary/20 shadow-xl group hover:border-primary/40 transition-all">
-            <div className="size-14 rounded-xl bg-primary flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+          <Card className="flex items-center gap-4 px-6 py-3 bg-primary/10 backdrop-blur rounded-2xl border-primary/20 shadow-xl">
+            <div className="size-14 rounded-xl bg-primary flex items-center justify-center text-white">
               <span className="text-2xl font-black">{securityScore}%</span>
             </div>
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">{t('maturityLevels')}</p>
-              <p className="text-xl font-black text-foreground">Score GRC Global</p>
+              <p className="text-xl font-black text-foreground">Score Global</p>
             </div>
           </Card>
           <Button size="lg" className="gap-2 shadow-2xl shadow-primary/30 rounded-2xl px-8 h-14 font-black uppercase tracking-widest text-xs" onClick={() => router.push('/analytics')}>
@@ -140,27 +130,24 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: t('complianceOverview'), value: `${complianceRate}%`, sub: 'Standard ISO 27002', icon: ShieldCheck, trend: 'up' },
-          { title: t('activeIncidents'), value: activeIncidents?.length.toString() || '0', sub: 'Urgence de riposte', icon: AlertCircle, trend: (activeIncidents?.length || 0) > 0 ? 'down' : 'up', color: (activeIncidents?.length || 0) > 0 ? 'text-destructive' : 'text-emerald-500' },
-          { title: t('openVulns'), value: vulns?.filter(v => v.status !== 'Corrigée').length.toString() || '0', sub: 'Failles à patcher', icon: ShieldAlert, trend: 'neutral', color: 'text-orange-500' },
-          { title: t('auditReadiness'), value: evidenceCoverage > 70 ? 'Optimale' : 'Critique', sub: `Preuves: ${evidenceCoverage}%`, icon: FileCheck, trend: 'neutral', color: 'text-primary' },
+          { title: t('complianceOverview'), value: `${complianceRate}%`, sub: 'ISO 27002', icon: ShieldCheck, color: 'text-primary' },
+          { title: t('activeIncidents'), value: activeIncidents?.length.toString() || '0', sub: 'Urgence de riposte', icon: AlertCircle, color: (activeIncidents?.length || 0) > 0 ? 'text-destructive' : 'text-emerald-500' },
+          { title: t('openVulns'), value: vulns?.filter(v => v.status !== 'Corrigée').length.toString() || '0', sub: 'Failles identifiées', icon: ShieldAlert, color: 'text-orange-500' },
+          { title: 'Santé Actifs', value: assets?.filter(a => a.status === 'Active').length || 0, sub: 'Surveillance Heartbeat', icon: Monitor, color: 'text-emerald-600' },
         ].map((item, idx) => (
-          <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative rounded-[2.5rem]">
+          <Card key={idx} className="group hover:shadow-2xl transition-all bg-white/60 backdrop-blur border-border/40 rounded-[2.5rem] overflow-hidden relative">
             <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-20 transition-opacity">
-              <item.icon className="size-24" />
+              <item.icon className="size-20" />
             </div>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/60">{item.title}</CardTitle>
-              <div className={cn("p-3 bg-accent/40 rounded-2xl", item.color)}>
-                <item.icon className="size-5" />
+              <div className={cn("p-2 bg-accent/40 rounded-xl", item.color)}>
+                <item.icon className="size-4" />
               </div>
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-black tracking-tighter">{item.value}</div>
-              <div className="flex items-center gap-1.5 mt-2">
-                <TrendingUp className={cn("size-3", item.trend === 'up' ? "text-emerald-500" : "text-destructive")} />
-                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">{item.sub}</p>
-              </div>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mt-1">{item.sub}</p>
             </CardContent>
           </Card>
         ))}
@@ -173,14 +160,13 @@ export default function DashboardPage() {
               <div>
                 <CardTitle className="text-xl font-black flex items-center gap-3 uppercase tracking-widest">
                   <Flag className="size-6 text-primary" />
-                  Parcours de Certification ISO 27001
+                  Roadmap Certification ISO 27001
                 </CardTitle>
-                <CardDescription className="text-slate-400 mt-1">Échéancier stratégique vers la conformité totale et souveraine.</CardDescription>
               </div>
-              <Badge className="bg-primary/20 text-primary border-primary/40 px-6 py-1.5 font-bold uppercase tracking-widest text-[10px]">Étape 4 sur 7</Badge>
+              <Badge className="bg-primary/20 text-primary border-primary/40 px-6 py-1.5 font-bold uppercase tracking-widest text-[10px]">Étape 3 sur 5</Badge>
             </CardHeader>
             <CardContent className="p-10 overflow-x-auto">
-              <div className="flex items-start justify-between min-w-[900px] relative">
+              <div className="flex items-start justify-between min-w-[800px] relative">
                 <div className="absolute top-[18px] left-0 right-0 h-0.5 bg-slate-800 z-0" />
                 {certificationSteps.map((step, i) => (
                   <div key={i} className="flex flex-col items-center gap-4 relative z-10 flex-1">
@@ -192,15 +178,12 @@ export default function DashboardPage() {
                     )}>
                       {step.status === 'completed' ? <CheckCircle2 className="size-5" /> : <Circle className="size-4" />}
                     </div>
-                    <div className="text-center">
-                      <p className={cn("text-[10px] font-black uppercase tracking-widest mb-1", 
-                        step.status === 'completed' ? "text-emerald-400" : 
-                        step.status === 'in-progress' ? "text-primary" : "text-slate-500"
-                      )}>
-                        {step.label}
-                      </p>
-                      <p className="text-[9px] text-slate-500 font-mono italic">{step.date}</p>
-                    </div>
+                    <p className={cn("text-[10px] font-black uppercase tracking-widest text-center max-w-[100px]", 
+                      step.status === 'completed' ? "text-emerald-400" : 
+                      step.status === 'in-progress' ? "text-primary" : "text-slate-500"
+                    )}>
+                      {step.label}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -211,27 +194,28 @@ export default function DashboardPage() {
             <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
               <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
                 <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest">
-                  <Target className="size-5 text-primary" />
-                  Performance Normative
+                  <Calendar className="size-5 text-primary" />
+                  Calendrier de Conformité
                 </CardTitle>
               </CardHeader>
-              <CardContent className="h-[280px] pt-8">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={frameworkData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={10} fontWeight="bold" />
-                    <YAxis unit="%" axisLine={false} tickLine={false} fontSize={10} />
-                    <Tooltip 
-                      cursor={{ fill: 'hsl(var(--accent))' }}
-                      contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)', fontWeight: 'bold' }}
-                    />
-                    <Bar dataKey="value" radius={[12, 12, 0, 0]} barSize={50}>
-                      {frameworkData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+              <CardContent className="p-6 space-y-4">
+                {[
+                  { date: "15 Mai", label: "Revue des Accès", type: "Contrôle" },
+                  { date: "22 Mai", label: "Audit Interne SMSI", type: "Audit" },
+                  { date: "01 Juin", label: "Test Plan Continuité", type: "Test" },
+                ].map((ev, i) => (
+                  <div key={i} className="flex items-center gap-4 p-3 rounded-2xl bg-accent/10 border border-transparent hover:border-primary/20 transition-all cursor-default">
+                    <div className="bg-primary/10 text-primary p-2 rounded-xl text-center min-w-[50px]">
+                      <div className="text-[10px] font-black uppercase">{ev.date.split(' ')[1]}</div>
+                      <div className="text-sm font-black">{ev.date.split(' ')[0]}</div>
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs font-bold text-foreground leading-none">{ev.label}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-bold">{ev.type}</p>
+                    </div>
+                    <ArrowUpRight className="size-3 text-muted-foreground" />
+                  </div>
+                ))}
               </CardContent>
             </Card>
 
@@ -242,33 +226,18 @@ export default function DashboardPage() {
                   {t('riskHeatmap')}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-6">
-                <div className="flex flex-col gap-1 items-center justify-center h-[240px]">
-                  <div className="grid grid-cols-5 gap-1.5 w-full max-w-[240px]">
-                    {heatmapMatrix.map((impact) => 
-                      heatmapCols.map((likelihood) => {
-                        const count = riskCounts[`${likelihood}-${impact}`] || 0;
-                        return (
-                          <div 
-                            key={`${likelihood}-${impact}`}
-                            onClick={() => count > 0 && handleCellClick(likelihood, impact)}
-                            className={cn(
-                              "aspect-square rounded-md flex items-center justify-center text-[10px] font-black text-white transition-all cursor-pointer",
-                              getHeatmapColor(likelihood, impact),
-                              count === 0 && "opacity-20 grayscale"
-                            )}
-                          >
-                            {count > 0 ? count : ''}
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                  <div className="flex justify-between w-full max-w-[240px] mt-2 px-1">
-                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Faible</span>
-                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Probabilité →</span>
-                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Haute</span>
-                  </div>
+              <CardContent className="p-6 flex items-center justify-center">
+                <div className="grid grid-cols-5 gap-1 w-full max-w-[200px] aspect-square">
+                  {heatmapMatrix.map((impact) => 
+                    heatmapCols.map((likelihood) => {
+                      const count = riskCounts[`${likelihood}-${impact}`] || 0;
+                      return (
+                        <div key={`${likelihood}-${impact}`} className={cn("rounded-sm flex items-center justify-center text-[10px] font-black text-white", getHeatmapColor(likelihood, impact), count === 0 && "opacity-20")}>
+                          {count > 0 ? count : ''}
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -282,34 +251,25 @@ export default function DashboardPage() {
                 <Newspaper className="size-4" />
                 Threat Intelligence (5.7)
               </CardTitle>
-              <Badge variant="outline" className="text-[8px] border-emerald-500/30 text-emerald-400 font-bold">Live AI Feed</Badge>
             </CardHeader>
             <CardContent className="p-6">
               {intelLoading ? (
-                <div className="flex flex-col items-center justify-center py-12 gap-3">
-                  <Loader2 className="size-8 animate-spin text-emerald-500" />
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 animate-pulse">Scanning Global Menaces...</p>
-                </div>
+                <Loader2 className="size-8 animate-spin text-emerald-500 mx-auto" />
               ) : threatIntel ? (
                 <div className="space-y-4">
                   {threatIntel.trendingThreats.slice(0, 2).map((threat, i) => (
-                    <div key={i} className="p-4 bg-slate-950/40 border border-slate-800 rounded-2xl hover:border-emerald-500/30 transition-colors group">
+                    <div key={i} className="p-4 bg-slate-950/40 border border-slate-800 rounded-2xl">
                       <div className="flex justify-between items-start mb-2">
                         <span className="text-xs font-black text-slate-200">{threat.title}</span>
-                        <Badge className={cn("text-[8px] h-4 font-black uppercase", threat.severity === 'Haute' ? 'bg-red-500' : 'bg-orange-500')}>{threat.severity}</Badge>
+                        <Badge className={cn("text-[8px] font-black", threat.severity === 'Haute' ? 'bg-red-500' : 'bg-orange-500')}>{threat.severity}</Badge>
                       </div>
-                      <p className="text-[10px] text-slate-400 leading-relaxed line-clamp-2 italic">{threat.description}</p>
+                      <p className="text-[10px] text-slate-400 line-clamp-2 italic">{threat.description}</p>
                     </div>
                   ))}
-                  <div className="pt-2 flex items-center gap-2">
-                    <Zap className="size-3 text-emerald-500" />
-                    <p className="text-[9px] text-emerald-400 font-mono italic opacity-70">Conseil Expert: {threatIntel.generalAdvisory.substring(0, 80)}...</p>
-                  </div>
                 </div>
               ) : null}
             </CardContent>
           </Card>
-          
           <ActivityFeed />
         </div>
       </div>
