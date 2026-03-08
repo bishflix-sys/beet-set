@@ -98,7 +98,7 @@ export default function CyfunPage() {
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-3xl font-headline font-bold text-primary">{t('cyfun')}</h1>
-          <p className="text-muted-foreground">Pilotez votre conformité ISO 27001 et générez votre SoA intelligente.</p>
+          <p className="text-muted-foreground">Pilotez votre conformité ISO 27001 and générez votre SoA intelligente.</p>
         </div>
       </div>
 
