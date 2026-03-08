@@ -23,13 +23,19 @@ const DEMO_CONTROLS = [
 ];
 
 const DEMO_ASSETS = [
-  { name: 'Base de données clients', type: 'Données', criticality: 'Critique', owner: 'DSI', confidentiality: 4, integrity: 4, availability: 3 },
-  { name: 'Serveur de messagerie', type: 'Infrastructure', criticality: 'Élevée', owner: 'Admin Réseau', confidentiality: 3, integrity: 3, availability: 4 },
+  { name: 'Base de données clients', type: 'Données', criticality: 'Critique', owner: 'DSI', confidentiality: 4, integrity: 4, availability: 3, status: 'Active' },
+  { name: 'Serveur de messagerie', type: 'Infrastructure', criticality: 'Élevée', owner: 'Admin Réseau', confidentiality: 3, integrity: 3, availability: 4, status: 'Active' },
+  { name: 'PC Portable RH', type: 'Poste de travail', criticality: 'Moyenne', owner: 'Responsable RH', confidentiality: 3, integrity: 2, availability: 2, status: 'Active' },
 ];
 
 const DEMO_RISKS = [
   { scenario: 'Fuite de données via injection SQL', threat: 'Cyber-attaque externe', likelihood: 3, impact: 5, score: 15, treatment: 'Atténuer', assetName: 'Base de données clients' },
   { scenario: 'Panne prolongée du service email', threat: 'Défaillance matérielle', likelihood: 2, impact: 4, score: 8, treatment: 'Transférer', assetName: 'Serveur de messagerie' },
+];
+
+const DEMO_TASKS = [
+  { title: 'Revue des accès administrateurs', assignedTo: 'Admin Réseau', deadline: '2024-05-15', priority: 'Haute', status: 'À faire' },
+  { title: 'Test de restauration de sauvegarde', assignedTo: 'DSI', deadline: '2024-06-01', priority: 'Moyenne', status: 'En cours' },
 ];
 
 const DEMO_INCIDENTS = [
@@ -38,8 +44,8 @@ const DEMO_INCIDENTS = [
 ];
 
 const DEMO_POLICIES = [
-  { title: 'Politique de Sécurité du Système d\'Information (PSSI)', version: 'v2.1', status: 'Approuvé', lastReview: '2024-01-10' },
-  { title: 'Charte Informatique Utilisateurs', version: 'v1.0', status: 'En révision', lastReview: '2024-02-15' },
+  { title: 'Politique de Sécurité du Système d\'Information (PSSI)', version: 'v2.1', status: 'Approuvé', lastReview: '2024-01-10', nextReview: '2025-01-10' },
+  { title: 'Charte Informatique Utilisateurs', version: 'v1.0', status: 'En révision', lastReview: '2024-02-15', nextReview: '2025-02-15' },
 ];
 
 const DEMO_CLAUSES = [
@@ -49,15 +55,14 @@ const DEMO_CLAUSES = [
 ];
 
 export function GrcTerminal() {
-  const { t } = useLanguage();
   const firestore = useFirestore();
   const { auth } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<TerminalLine[]>([
-    { type: 'output', text: 'beet set GRC OS v1.4.0 (Compliance Edition)' },
-    { type: 'output', text: 'Connecté au terminal sécurisé. Tapez /help pour les commandes.' }
+    { type: 'output', text: 'beet set GRC OS v1.5.0 (Operational Edition)' },
+    { type: 'output', text: 'Connecté au terminal sécurisé. Tapez /seed pour initialiser la base opérationnelle.' }
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -87,12 +92,12 @@ export function GrcTerminal() {
     const newLines: TerminalLine[] = [...history, { type: 'input', text: cmd }];
     
     if (cmd.startsWith('/help')) {
-      newLines.push({ type: 'output', text: 'Commandes : /help, /status, /clear, /incident [titre], /seed' });
+      newLines.push({ type: 'output', text: 'Commandes : /help, /status, /clear, /seed' });
     } else if (cmd.startsWith('/status')) {
-      newLines.push({ type: 'output', text: 'Système opérationnel. Surveillance active.' });
+      newLines.push({ type: 'output', text: 'Système GRC opérationnel. Noyau IA actif.' });
     } else if (cmd.startsWith('/seed')) {
       if (firestore) {
-        newLines.push({ type: 'output', text: 'Initialisation des référentiels (Preuves & Gap Analysis)...' });
+        newLines.push({ type: 'output', text: 'Initialisation des référentiels opérationnels...' });
         
         DEMO_CONTROLS.forEach(c => addDoc(collection(firestore, 'controls'), { ...c, lastUpdated: new Date().toISOString() }));
         DEMO_ASSETS.forEach(a => addDoc(collection(firestore, 'assets'), { ...a, createdAt: serverTimestamp() }));
@@ -100,9 +105,10 @@ export function GrcTerminal() {
         DEMO_INCIDENTS.forEach(i => addDoc(collection(firestore, 'incidents'), { ...i, createdAt: serverTimestamp() }));
         DEMO_POLICIES.forEach(p => addDoc(collection(firestore, 'policies'), { ...p, createdAt: serverTimestamp() }));
         DEMO_CLAUSES.forEach(c => setDoc(doc(firestore, 'compliance_clauses', c.id), c));
+        DEMO_TASKS.forEach(t => addDoc(collection(firestore, 'tasks'), { ...t, createdAt: serverTimestamp(), createdBy: auth?.currentUser?.email }));
 
-        newLines.push({ type: 'output', text: 'Success: Écosystème GRC souverain injecté.' });
-        logActivity('Seeding Base', 'Importation complète incluant le dossier de preuves.');
+        newLines.push({ type: 'output', text: 'Success: Base de données complète injectée (Actifs, Risques, Tâches, Preuves).' });
+        logActivity('Seeding Base', 'Importation complète de la base opérationnelle.');
       }
     } else if (cmd.startsWith('/clear')) {
       setHistory([]);

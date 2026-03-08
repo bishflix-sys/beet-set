@@ -17,7 +17,7 @@ import {
   ResponsiveContainer, 
   Cell,
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle, Zap } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle, Zap, ListTodo } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -59,9 +59,15 @@ export default function DashboardPage() {
     fetchThreatIntel();
   }, []);
 
-  const complianceRate = controls && controls.length > 0 
-    ? Math.round((controls.filter((c: any) => c.status === 'Conforme').length / controls.length) * 100) 
-    : 0;
+  const complianceRate = useMemo(() => {
+    if (!controls || controls.length === 0) return 0;
+    return Math.round((controls.filter((c: any) => c.status === 'Conforme').length / controls.length) * 100);
+  }, [controls]);
+
+  const evidenceCoverage = useMemo(() => {
+    if (!controls || controls.length === 0) return 0;
+    return Math.round((controls.filter((c: any) => c.evidenceUrl).length / controls.length) * 100);
+  }, [controls]);
 
   const securityScore = useMemo(() => {
     let score = complianceRate;
@@ -134,7 +140,7 @@ export default function DashboardPage() {
         {[
           { title: t('complianceOverview'), value: `${complianceRate}%`, sub: 'Standard ISO 27002', icon: ShieldCheck, trend: 'up' },
           { title: t('activeIncidents'), value: activeIncidents?.length.toString() || '0', sub: 'Urgence de riposte', icon: AlertCircle, trend: (activeIncidents?.length || 0) > 0 ? 'down' : 'up', color: (activeIncidents?.length || 0) > 0 ? 'text-destructive' : 'text-emerald-500' },
-          { title: t('auditReadiness'), value: complianceRate > 50 ? 'Élevée' : 'Critique', sub: 'Exigences ISO 27001', icon: FileCheck, trend: 'neutral', color: 'text-primary' },
+          { title: t('auditReadiness'), value: evidenceCoverage > 70 ? 'Optimale' : evidenceCoverage > 40 ? 'Élevée' : 'Critique', sub: `Preuves: ${evidenceCoverage}%`, icon: FileCheck, trend: 'neutral', color: 'text-primary' },
           { title: t('maturityLevels'), value: `Niv. ${complianceRate > 70 ? '4' : '3'}`, sub: 'Objectif Performance', icon: Target, trend: 'up' },
         ].map((item, idx) => (
           <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative rounded-[2.5rem]">
@@ -314,32 +320,29 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-destructive/5 border-destructive/20 shadow-2xl overflow-hidden rounded-[2.5rem]">
-              <CardHeader className="flex flex-row items-center gap-4 bg-destructive/10 p-6 border-b border-destructive/20">
-                <div className="size-12 bg-destructive/20 rounded-2xl flex items-center justify-center">
-                  <Bell className="size-6 text-destructive" />
-                </div>
-                <div>
-                  <CardTitle className="text-lg font-black tracking-widest uppercase">{t('complianceAlerts')}</CardTitle>
-                  <CardDescription className="text-[10px] font-black uppercase tracking-[0.2em] text-destructive/70">Points de vigilance immédiats.</CardDescription>
-                </div>
+            <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
+              <CardHeader className="bg-primary/5 pb-4 border-b border-primary/10 flex flex-row items-center justify-between">
+                <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-widest text-primary">
+                  <ListTodo className="size-4" />
+                  Mes Actions à faire
+                </CardTitle>
+                <Button variant="ghost" size="sm" className="h-6 text-[8px] font-black uppercase" onClick={() => router.push('/tasks')}>Voir tout</Button>
               </CardHeader>
-              <CardContent className="space-y-4 p-8">
-                {activeIncidents && activeIncidents.length > 0 ? activeIncidents.slice(0, 3).map((inc: any) => (
-                  <div key={inc.id} className="flex items-center gap-4 p-5 bg-white shadow-xl rounded-2xl border border-border/40 hover:border-destructive/40 transition-all group cursor-pointer" onClick={() => router.push('/incidents')}>
-                    <AlertTriangle className="size-6 text-destructive animate-pulse group-hover:scale-125 transition-transform" />
-                    <div className="flex-1">
-                      <p className="text-sm font-black text-foreground">{inc.title}</p>
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mt-1">{inc.severity} • {inc.status}</p>
+              <CardContent className="p-0">
+                <div className="divide-y divide-border/20">
+                  {tasks && tasks.length > 0 ? tasks.slice(0, 3).map((task: any) => (
+                    <div key={task.id} className="p-4 hover:bg-primary/5 transition-colors flex items-center gap-3">
+                      <div className={cn("size-2 rounded-full", task.priority === 'Haute' ? 'bg-red-500' : 'bg-blue-500')} />
+                      <div className="flex-1">
+                        <p className="text-xs font-bold truncate">{task.title}</p>
+                        <p className="text-[9px] text-muted-foreground uppercase font-black tracking-tighter">Échéance : {task.deadline}</p>
+                      </div>
+                      <Badge variant="outline" className="text-[8px] h-4">{task.status}</Badge>
                     </div>
-                    <ArrowRight className="size-4 text-muted-foreground/30 group-hover:text-destructive group-hover:translate-x-1 transition-all" />
-                  </div>
-                )) : (
-                  <div className="flex flex-col items-center justify-center py-14 text-center">
-                    <Shield className="size-14 text-emerald-500/20 mb-4" />
-                    <p className="text-xs font-black text-muted-foreground italic uppercase tracking-[0.3em]">{t('noAlerts')}</p>
-                  </div>
-                )}
+                  )) : (
+                    <div className="py-10 text-center opacity-20 italic text-[10px]">Aucune tâche assignée.</div>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </div>
