@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -15,10 +16,8 @@ import {
   Tooltip, 
   ResponsiveContainer, 
   Cell,
-  PieChart,
-  Pie
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Monitor, Server as ServerIcon, Cloud, Newspaper, Loader2, Info } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -30,20 +29,17 @@ export default function DashboardPage() {
   const { t } = useLanguage();
   const firestore = useFirestore();
   const router = useRouter();
-  const [selectedHeatmapCell, setSelectedHeatmapCell] = useState<string | null>(null);
   const [threatIntel, setThreatIntel] = useState<ThreatIntelOutput | null>(null);
   const [intelLoading, setIntelLoading] = useState(false);
 
   const incidentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'incidents') : null, [firestore]);
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
   const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
-  const assetsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'assets') : null, [firestore]);
   const activeIncidentsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu')) : null, [firestore]);
 
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
   const { data: risks } = useCollection(risksQuery);
-  const { data: assets } = useCollection(assetsQuery);
   const { data: activeIncidents } = useCollection(activeIncidentsQuery);
 
   useEffect(() => {
@@ -71,6 +67,16 @@ export default function DashboardPage() {
     { name: 'ISO 27005', value: risks && risks.length > 0 ? 92 : 0, color: 'hsl(var(--primary) / 0.8)' },
   ];
 
+  const certificationSteps = [
+    { label: "Périmètre & Politique", status: "completed", date: "Jan 2024" },
+    { label: "Inventaire des Actifs", status: "completed", date: "Fév 2024" },
+    { label: "Analyse des Risques", status: "completed", date: "Mar 2024" },
+    { label: "Génération SoA", status: "in-progress", date: "Avr 2024" },
+    { label: "Implémentation Contrôles", status: "pending", date: "Mai 2024" },
+    { label: "Audit Interne", status: "pending", date: "Juin 2024" },
+    { label: "Audit de Certification", status: "pending", date: "Juil 2024" },
+  ];
+
   const getHeatmapColor = (likelihood: number, impact: number) => {
     const score = likelihood * impact;
     if (score >= 15) return 'bg-red-500 shadow-inner';
@@ -91,19 +97,12 @@ export default function DashboardPage() {
     router.push(`/risks?likelihood=${likelihood}&impact=${impact}`);
   };
 
-  const assetDistribution = [
-    { name: 'PC', value: assets?.filter((a: any) => a.type === 'Poste de travail').length || 0, color: '#2563eb' },
-    { name: 'Server', value: assets?.filter((a: any) => a.type === 'Serveur').length || 0, color: '#f97316' },
-    { name: 'Cloud', value: assets?.filter((a: any) => a.location === 'Cloud').length || 0, color: '#0ea5e9' },
-    { name: 'Autre', value: assets?.filter((a: any) => a.type !== 'Poste de travail' && a.type !== 'Serveur').length || 0, color: '#94a3b8' },
-  ].filter(d => d.value > 0);
-
   return (
     <AppLayout>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-4xl font-black tracking-tighter text-foreground">{t('welcome')}</h1>
-          <p className="text-muted-foreground text-lg font-medium">Pilotage souverain de la certification et de la résilience cyber (PC & Serveurs).</p>
+          <p className="text-muted-foreground text-lg font-medium">Pilotage souverain de la certification et de la résilience cyber.</p>
         </div>
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="px-3 py-1 bg-emerald-50 text-emerald-700 border-emerald-200/50 font-black text-[10px] uppercase tracking-[0.2em]">
@@ -144,6 +143,46 @@ export default function DashboardPage() {
         ))}
       </div>
 
+      {/* Certification Roadmap */}
+      <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-xl rounded-[2.5rem] overflow-hidden">
+        <CardHeader className="p-8 border-b border-slate-800 flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-xl font-black flex items-center gap-3 uppercase tracking-widest">
+              <Flag className="size-6 text-primary" />
+              Parcours de Certification ISO 27001
+            </CardTitle>
+            <CardDescription className="text-slate-400 mt-1">Échéancier stratégique vers la conformité totale.</CardDescription>
+          </div>
+          <Badge className="bg-primary/20 text-primary border-primary/40 px-4 py-1">Étape 4 sur 7</Badge>
+        </CardHeader>
+        <CardContent className="p-8 overflow-x-auto">
+          <div className="flex items-start justify-between min-w-[800px] relative">
+            <div className="absolute top-[18px] left-0 right-0 h-0.5 bg-slate-800 z-0" />
+            {certificationSteps.map((step, i) => (
+              <div key={i} className="flex flex-col items-center gap-3 relative z-10 flex-1">
+                <div className={cn(
+                  "size-9 rounded-full flex items-center justify-center border-4 border-slate-900",
+                  step.status === 'completed' ? "bg-emerald-500 text-white" : 
+                  step.status === 'in-progress' ? "bg-primary text-white animate-pulse" : 
+                  "bg-slate-800 text-slate-500"
+                )}>
+                  {step.status === 'completed' ? <CheckCircle2 className="size-5" /> : <Circle className="size-4" />}
+                </div>
+                <div className="text-center">
+                  <p className={cn("text-[10px] font-black uppercase tracking-widest", 
+                    step.status === 'completed' ? "text-emerald-400" : 
+                    step.status === 'in-progress' ? "text-primary" : "text-slate-500"
+                  )}>
+                    {step.label}
+                  </p>
+                  <p className="text-[9px] text-slate-500 mt-1 font-mono">{step.date}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-10">
         <div className="lg:col-span-7 space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
@@ -158,7 +197,7 @@ export default function DashboardPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={frameworkData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={10} fontWeight="bold" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={10} font-weight="bold" />
                     <YAxis unit="%" axisLine={false} tickLine={false} fontSize={10} />
                     <Tooltip 
                       cursor={{ fill: 'hsl(var(--accent))' }}
@@ -193,7 +232,6 @@ export default function DashboardPage() {
                       {[1, 2, 3, 4, 5].map(imp => {
                         const key = `${lik}-${imp}`;
                         const count = riskCounts[key] || 0;
-                        const isSelected = selectedHeatmapCell === key;
                         return (
                           <div 
                             key={key} 
@@ -201,7 +239,6 @@ export default function DashboardPage() {
                             className={cn(
                               "aspect-square rounded-xl flex items-center justify-center text-xs font-black text-white transition-all hover:scale-110 cursor-pointer ring-offset-4 ring-primary/20",
                               getHeatmapColor(lik, imp),
-                              isSelected && "ring-4 scale-125 z-10 shadow-2xl",
                               count === 0 && "opacity-30 cursor-default hover:scale-100"
                             )}
                             title={`Probabilité: ${lik}, Impact: ${imp} (${count} risques)`}
