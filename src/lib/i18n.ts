@@ -126,7 +126,13 @@ export const translations = {
     generateDraftAi: 'Générer (IA)',
     advancedFilters: 'Filtres',
     evidenceLibrary: 'Dossier Firndé',
-    evidenceDescription: 'Preuves de conformité.'
+    evidenceDescription: 'Preuves de conformité.',
+    complianceCalendar: 'Calendrier GRC',
+    biaImpact: 'Impact Métier (BIA)',
+    rto: 'RTO (Temps)',
+    rpo: 'RPO (Données)',
+    dataResidency: 'Résidence des Données',
+    sovereignCloud: 'Cloud Souverain (SN)'
   },
   wo: {
     appName: 'beet set',
@@ -252,7 +258,13 @@ export const translations = {
     generateDraftAi: 'Defar ma (IA)',
     advancedFilters: 'Filtres',
     evidenceLibrary: 'Dossier Firndé',
-    evidenceDescription: 'Fi ñu denc firndé yi.'
+    evidenceDescription: 'Fi ñu denc firndé yi.',
+    complianceCalendar: 'Ataya GRC',
+    biaImpact: 'Lor ak Métier (BIA)',
+    rto: 'RTO (Waqtu)',
+    rpo: 'RPO (Data)',
+    dataResidency: 'Fi data yi ne',
+    sovereignCloud: 'Cloud Sénégal (SN)'
   }
 };
 

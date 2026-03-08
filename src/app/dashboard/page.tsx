@@ -17,7 +17,7 @@ import {
   ResponsiveContainer, 
   Cell,
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle, Zap, ListTodo } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle, Zap, ListTodo, Calendar, Database } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -120,13 +120,13 @@ export default function DashboardPage() {
           <p className="text-muted-foreground text-lg font-medium">Pilotage souverain de la certification et de la résilience cyber.</p>
         </div>
         <div className="flex items-center gap-4">
-          <Card className="flex items-center gap-4 px-6 py-3 bg-white/60 backdrop-blur rounded-2xl border-border/40 shadow-xl group hover:border-primary/30 transition-all">
-            <div className="size-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-              <ShieldCheck className="size-6" />
+          <Card className="flex items-center gap-4 px-6 py-3 bg-emerald-500/10 backdrop-blur rounded-2xl border-emerald-500/20 shadow-xl group hover:border-emerald-500/40 transition-all">
+            <div className="size-12 rounded-xl bg-emerald-500 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <Database className="size-6" />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Security Score</p>
-              <p className="text-2xl font-black text-foreground">{securityScore}%</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">{t('dataResidency')}</p>
+              <p className="text-xl font-black text-emerald-900">{t('sovereignCloud')}</p>
             </div>
           </Card>
           <Button size="lg" className="gap-2 shadow-2xl shadow-primary/30 rounded-2xl px-8 h-14 font-black uppercase tracking-widest text-xs" onClick={() => router.push('/analytics')}>
@@ -164,47 +164,47 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-2xl rounded-[2.5rem] overflow-hidden">
-        <CardHeader className="p-8 border-b border-slate-800 flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="text-xl font-black flex items-center gap-3 uppercase tracking-widest">
-              <Flag className="size-6 text-primary" />
-              Parcours de Certification ISO 27001
-            </CardTitle>
-            <CardDescription className="text-slate-400 mt-1">Échéancier stratégique vers la conformité totale et souveraine.</CardDescription>
-          </div>
-          <Badge className="bg-primary/20 text-primary border-primary/40 px-6 py-1.5 font-bold uppercase tracking-widest text-[10px]">Étape 4 sur 7</Badge>
-        </CardHeader>
-        <CardContent className="p-10 overflow-x-auto">
-          <div className="flex items-start justify-between min-w-[900px] relative">
-            <div className="absolute top-[18px] left-0 right-0 h-0.5 bg-slate-800 z-0" />
-            {certificationSteps.map((step, i) => (
-              <div key={i} className="flex flex-col items-center gap-4 relative z-10 flex-1">
-                <div className={cn(
-                  "size-10 rounded-full flex items-center justify-center border-4 border-slate-900 shadow-xl transition-all hover:scale-110",
-                  step.status === 'completed' ? "bg-emerald-500 text-white" : 
-                  step.status === 'in-progress' ? "bg-primary text-white animate-pulse" : 
-                  "bg-slate-800 text-slate-500"
-                )}>
-                  {step.status === 'completed' ? <CheckCircle2 className="size-5" /> : <Circle className="size-4" />}
-                </div>
-                <div className="text-center">
-                  <p className={cn("text-[10px] font-black uppercase tracking-widest mb-1", 
-                    step.status === 'completed' ? "text-emerald-400" : 
-                    step.status === 'in-progress' ? "text-primary" : "text-slate-500"
-                  )}>
-                    {step.label}
-                  </p>
-                  <p className="text-[9px] text-slate-500 font-mono italic">{step.date}</p>
-                </div>
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-8 space-y-6">
+          <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-2xl rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="p-8 border-b border-slate-800 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-xl font-black flex items-center gap-3 uppercase tracking-widest">
+                  <Flag className="size-6 text-primary" />
+                  Parcours de Certification ISO 27001
+                </CardTitle>
+                <CardDescription className="text-slate-400 mt-1">Échéancier stratégique vers la conformité totale et souveraine.</CardDescription>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              <Badge className="bg-primary/20 text-primary border-primary/40 px-6 py-1.5 font-bold uppercase tracking-widest text-[10px]">Étape 4 sur 7</Badge>
+            </CardHeader>
+            <CardContent className="p-10 overflow-x-auto">
+              <div className="flex items-start justify-between min-w-[900px] relative">
+                <div className="absolute top-[18px] left-0 right-0 h-0.5 bg-slate-800 z-0" />
+                {certificationSteps.map((step, i) => (
+                  <div key={i} className="flex flex-col items-center gap-4 relative z-10 flex-1">
+                    <div className={cn(
+                      "size-10 rounded-full flex items-center justify-center border-4 border-slate-900 shadow-xl transition-all hover:scale-110",
+                      step.status === 'completed' ? "bg-emerald-500 text-white" : 
+                      step.status === 'in-progress' ? "bg-primary text-white animate-pulse" : 
+                      "bg-slate-800 text-slate-500"
+                    )}>
+                      {step.status === 'completed' ? <CheckCircle2 className="size-5" /> : <Circle className="size-4" />}
+                    </div>
+                    <div className="text-center">
+                      <p className={cn("text-[10px] font-black uppercase tracking-widest mb-1", 
+                        step.status === 'completed' ? "text-emerald-400" : 
+                        step.status === 'in-progress' ? "text-primary" : "text-slate-500"
+                      )}>
+                        {step.label}
+                      </p>
+                      <p className="text-[9px] text-slate-500 font-mono italic">{step.date}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
-      <div className="grid gap-6 grid-cols-1 lg:grid-cols-10">
-        <div className="lg:col-span-7 space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
             <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
               <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
@@ -235,120 +235,72 @@ export default function DashboardPage() {
 
             <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
               <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
-                <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest">
-                  <Grid3X3 className="size-5 text-primary" />
-                  {t('riskHeatmap')}
+                <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest text-primary">
+                  <Calendar className="size-5" />
+                  {t('complianceCalendar')}
                 </CardTitle>
-              </CardHeader>
-              <CardContent className="p-8">
-                <div className="grid grid-cols-6 gap-2">
-                  <div className="col-span-1" />
-                  {[1, 2, 3, 4, 5].map(imp => (
-                    <div key={imp} className="text-[10px] text-center font-black text-muted-foreground/60 uppercase">Imp-{imp}</div>
-                  ))}
-                  {[5, 4, 3, 2, 1].map(lik => (
-                    <React.Fragment key={lik}>
-                      <div className="text-[10px] flex items-center justify-end font-black text-muted-foreground/60 pr-3 uppercase">Prob-{lik}</div>
-                      {[1, 2, 3, 4, 5].map(imp => {
-                        const key = `${lik}-${imp}`;
-                        const count = riskCounts[key] || 0;
-                        return (
-                          <div 
-                            key={key} 
-                            onClick={() => handleCellClick(key, count)}
-                            className={cn(
-                              "aspect-square rounded-xl flex items-center justify-center text-xs font-black text-white transition-all hover:scale-110 cursor-pointer ring-offset-4 ring-primary/20",
-                              getHeatmapColor(lik, imp),
-                              count === 0 && "opacity-30 cursor-default hover:scale-100"
-                            )}
-                            title={`Probabilité: ${lik}, Impact: ${imp} (${count} risques)`}
-                          >
-                            {count > 0 ? count : ''}
-                          </div>
-                        );
-                      })}
-                    </React.Fragment>
-                  ))}
-                </div>
-                <div className="flex justify-between items-center mt-8 pt-4 border-t border-border/40">
-                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] italic">ISO 27005 Methodology</p>
-                  <Button variant="link" className="h-auto p-0 text-[10px] font-black uppercase tracking-widest text-primary" onClick={() => router.push('/risks')}>
-                    Voir registre <ArrowRight className="size-3 ml-1.5" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-xl rounded-[2.5rem] overflow-hidden">
-              <CardHeader className="bg-slate-950/50 pb-4 border-b border-slate-800 flex flex-row items-center justify-between">
-                <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-widest text-emerald-500">
-                  <Newspaper className="size-4" />
-                  Threat Intelligence (5.7)
-                </CardTitle>
-                <Badge variant="outline" className="text-[8px] border-emerald-500/30 text-emerald-400 font-bold">Live AI Feed</Badge>
-              </CardHeader>
-              <CardContent className="p-6">
-                {intelLoading ? (
-                  <div className="flex flex-col items-center justify-center py-12 gap-3">
-                    <Loader2 className="size-8 animate-spin text-emerald-500" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 animate-pulse">Scanning Global Menaces...</p>
-                  </div>
-                ) : threatIntel ? (
-                  <div className="space-y-4">
-                    {threatIntel.trendingThreats.slice(0, 2).map((threat, i) => (
-                      <div key={i} className="p-4 bg-slate-950/40 border border-slate-800 rounded-2xl hover:border-emerald-500/30 transition-colors group">
-                        <div className="flex justify-between items-start mb-2">
-                          <span className="text-xs font-black text-slate-200">{threat.title}</span>
-                          <Badge className={cn("text-[8px] h-4 font-black uppercase", threat.severity === 'Haute' ? 'bg-red-500' : 'bg-orange-500')}>{threat.severity}</Badge>
-                        </div>
-                        <p className="text-[10px] text-slate-400 leading-relaxed line-clamp-2 italic">{threat.description}</p>
-                      </div>
-                    ))}
-                    <div className="pt-2 flex items-center gap-2">
-                      <Zap className="size-3 text-emerald-500" />
-                      <p className="text-[9px] text-emerald-400 font-mono italic opacity-70">Conseil Expert: {threatIntel.generalAdvisory.substring(0, 80)}...</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3 p-4 bg-slate-950/20 border border-dashed border-slate-800 rounded-2xl">
-                    <Info className="size-4 text-slate-600" />
-                    <p className="text-[10px] text-slate-500 font-bold italic">Flux temporairement indisponible.</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
-              <CardHeader className="bg-primary/5 pb-4 border-b border-primary/10 flex flex-row items-center justify-between">
-                <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-widest text-primary">
-                  <ListTodo className="size-4" />
-                  Mes Actions à faire
-                </CardTitle>
-                <Button variant="ghost" size="sm" className="h-6 text-[8px] font-black uppercase" onClick={() => router.push('/tasks')}>Voir tout</Button>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-border/20">
-                  {tasks && tasks.length > 0 ? tasks.slice(0, 3).map((task: any) => (
-                    <div key={task.id} className="p-4 hover:bg-primary/5 transition-colors flex items-center gap-3">
-                      <div className={cn("size-2 rounded-full", task.priority === 'Haute' ? 'bg-red-500' : 'bg-blue-500')} />
-                      <div className="flex-1">
-                        <p className="text-xs font-bold truncate">{task.title}</p>
-                        <p className="text-[9px] text-muted-foreground uppercase font-black tracking-tighter">Échéance : {task.deadline}</p>
+                  {[
+                    { label: "Revue de direction Q2", date: "15 Mai", type: "Audit" },
+                    { label: "Test de BCDR / DRP", date: "22 Mai", type: "Test" },
+                    { label: "Revue des Accès", date: "01 Juin", type: "Compliance" },
+                  ].map((event, i) => (
+                    <div key={i} className="p-4 flex items-center justify-between hover:bg-primary/5 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-[10px]">
+                          {event.date.split(' ')[0]}
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold">{event.label}</p>
+                          <p className="text-[9px] text-muted-foreground uppercase font-black">{event.type}</p>
+                        </div>
                       </div>
-                      <Badge variant="outline" className="text-[8px] h-4">{task.status}</Badge>
+                      <Badge variant="outline" className="text-[8px]">{event.date.split(' ')[1]}</Badge>
                     </div>
-                  )) : (
-                    <div className="py-10 text-center opacity-20 italic text-[10px]">Aucune tâche assignée.</div>
-                  )}
+                  ))}
                 </div>
               </CardContent>
             </Card>
           </div>
         </div>
 
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-4 space-y-6">
+          <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-xl rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="bg-slate-950/50 pb-4 border-b border-slate-800 flex flex-row items-center justify-between">
+              <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-widest text-emerald-500">
+                <Newspaper className="size-4" />
+                Threat Intelligence (5.7)
+              </CardTitle>
+              <Badge variant="outline" className="text-[8px] border-emerald-500/30 text-emerald-400 font-bold">Live AI Feed</Badge>
+            </CardHeader>
+            <CardContent className="p-6">
+              {intelLoading ? (
+                <div className="flex flex-col items-center justify-center py-12 gap-3">
+                  <Loader2 className="size-8 animate-spin text-emerald-500" />
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 animate-pulse">Scanning Global Menaces...</p>
+                </div>
+              ) : threatIntel ? (
+                <div className="space-y-4">
+                  {threatIntel.trendingThreats.slice(0, 2).map((threat, i) => (
+                    <div key={i} className="p-4 bg-slate-950/40 border border-slate-800 rounded-2xl hover:border-emerald-500/30 transition-colors group">
+                      <div className="flex justify-between items-start mb-2">
+                        <span className="text-xs font-black text-slate-200">{threat.title}</span>
+                        <Badge className={cn("text-[8px] h-4 font-black uppercase", threat.severity === 'Haute' ? 'bg-red-500' : 'bg-orange-500')}>{threat.severity}</Badge>
+                      </div>
+                      <p className="text-[10px] text-slate-400 leading-relaxed line-clamp-2 italic">{threat.description}</p>
+                    </div>
+                  ))}
+                  <div className="pt-2 flex items-center gap-2">
+                    <Zap className="size-3 text-emerald-500" />
+                    <p className="text-[9px] text-emerald-400 font-mono italic opacity-70">Conseil Expert: {threatIntel.generalAdvisory.substring(0, 80)}...</p>
+                  </div>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+          
           <ActivityFeed />
         </div>
       </div>
