@@ -25,7 +25,8 @@ import {
   Check,
   ListTodo,
   Library,
-  Users
+  Users,
+  ShieldAlert
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { useAuth, useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -141,6 +142,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       label: t('navOperations'),
       items: [
         { name: t('risks'), href: '/risks', icon: AlertTriangle },
+        { name: t('vulnerabilities'), href: '/vulnerabilities', icon: ShieldAlert },
         { name: t('vendors'), href: '/vendors', icon: Users },
         { name: t('incidents'), href: '/incidents', icon: Zap },
         { name: t('actionPlan'), href: '/tasks', icon: ListTodo },

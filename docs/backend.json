@@ -62,6 +62,22 @@
       },
       "required": ["name", "type", "criticality", "owner"]
     },
+    "Vulnerability": {
+      "title": "Vulnérabilité",
+      "description": "Une faille de sécurité identifiée sur un actif technique.",
+      "type": "object",
+      "properties": {
+        "cveId": { "type": "string" },
+        "title": { "type": "string" },
+        "severity": { "type": "string", "enum": ["Critique", "Haute", "Moyenne", "Faible"] },
+        "status": { "type": "string", "enum": ["Ouverte", "En cours", "Corrigée"] },
+        "assetId": { "type": "string" },
+        "assetName": { "type": "string" },
+        "remediation": { "type": "string" },
+        "identifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "severity", "status", "assetId"]
+    },
     "Vendor": {
       "title": "Fournisseur / Tiers",
       "description": "Un partenaire ou fournisseur ayant accès au SI.",
@@ -112,6 +128,7 @@
     "/incidents/{incidentId}": { "schema": "Incident", "description": "Journal incidents" },
     "/risks/{riskId}": { "schema": "Risk", "description": "Registre risques" },
     "/assets/{assetId}": { "schema": "Asset", "description": "Inventaire actifs" },
+    "/vulnerabilities/{vulnId}": { "schema": "Vulnerability", "description": "Registre des failles" },
     "/vendors/{vendorId}": { "schema": "Vendor", "description": "Gestion des tiers" },
     "/policies/{policyId}": { "schema": "Policy", "description": "Registre politiques" },
     "/activities/{activityId}": { "schema": "Activity", "description": "Audit trail" }

@@ -48,6 +48,11 @@ const DEMO_POLICIES = [
   { title: 'Charte Informatique Utilisateurs', version: 'v1.0', status: 'En révision', lastReview: '2024-02-15', nextReview: '2025-02-15' },
 ];
 
+const DEMO_VULNS = [
+  { title: 'Version OpenSSL obsolète', cveId: 'CVE-2023-0286', severity: 'Haute', status: 'Ouverte', assetName: 'Serveur de messagerie', remediation: 'Mettre à jour vers la version 3.0.8' },
+  { title: 'Configuration SSH faible', cveId: 'CVE-NONE', severity: 'Moyenne', status: 'En cours', assetName: 'PC Portable RH', remediation: 'Désactiver RootLogin et utiliser Ed25519' },
+];
+
 const DEMO_CLAUSES = [
   { id: '4', status: 'completed' },
   { id: '5', status: 'completed' },
@@ -61,7 +66,7 @@ export function GrcTerminal() {
   const [isMinimized, setIsMinimized] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<TerminalLine[]>([
-    { type: 'output', text: 'beet set GRC OS v1.5.0 (Operational Edition)' },
+    { type: 'output', text: 'beet set GRC OS v1.6.0 (Operational Edition)' },
     { type: 'output', text: 'Connecté au terminal sécurisé. Tapez /seed pour initialiser la base opérationnelle.' }
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -106,9 +111,10 @@ export function GrcTerminal() {
         DEMO_POLICIES.forEach(p => addDoc(collection(firestore, 'policies'), { ...p, createdAt: serverTimestamp() }));
         DEMO_CLAUSES.forEach(c => setDoc(doc(firestore, 'compliance_clauses', c.id), c));
         DEMO_TASKS.forEach(t => addDoc(collection(firestore, 'tasks'), { ...t, createdAt: serverTimestamp(), createdBy: auth?.currentUser?.email }));
+        DEMO_VULNS.forEach(v => addDoc(collection(firestore, 'vulnerabilities'), { ...v, identifiedAt: new Date().toISOString() }));
 
-        newLines.push({ type: 'output', text: 'Success: Base de données complète injectée (Actifs, Risques, Tâches, Preuves).' });
-        logActivity('Seeding Base', 'Importation complète de la base opérationnelle.');
+        newLines.push({ type: 'output', text: 'Success: Base de données complète injectée (Vulnerabilités incluses).' });
+        logActivity('Seeding Base', 'Importation complète de la base opérationnelle avec failles techniques.');
       }
     } else if (cmd.startsWith('/clear')) {
       setHistory([]);

@@ -17,7 +17,7 @@ import {
   ResponsiveContainer, 
   Cell,
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle, Zap, ListTodo, Calendar, Database } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle, Zap, ListTodo, Calendar, Database, ShieldAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -36,13 +36,13 @@ export default function DashboardPage() {
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
   const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
   const activeIncidentsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu')) : null, [firestore]);
-  const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
+  const vulnsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'vulnerabilities') : null, [firestore]);
 
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
   const { data: risks } = useCollection(risksQuery);
   const { data: activeIncidents } = useCollection(activeIncidentsQuery);
-  const { data: tasks } = useCollection(tasksQuery);
+  const { data: vulns } = useCollection(vulnsQuery);
 
   useEffect(() => {
     const fetchThreatIntel = async () => {
@@ -73,8 +73,9 @@ export default function DashboardPage() {
     let score = complianceRate;
     if (activeIncidents && activeIncidents.length > 0) score -= (activeIncidents.length * 5);
     if (risks && risks.length > 0) score -= (risks.filter((r: any) => r.score >= 15).length * 3);
+    if (vulns && vulns.length > 0) score -= (vulns.filter((v: any) => v.status !== 'Corrigée').length * 2);
     return Math.max(0, Math.min(100, score));
-  }, [complianceRate, activeIncidents, risks]);
+  }, [complianceRate, activeIncidents, risks, vulns]);
 
   const frameworkData = [
     { name: 'ISO 27001', value: 85, color: 'hsl(var(--primary))' },
@@ -92,12 +93,15 @@ export default function DashboardPage() {
     { label: "Audit de Certification", status: "pending", date: "Juil 2024" },
   ];
 
+  const heatmapMatrix = [5, 4, 3, 2, 1]; // Y-axis (Impact)
+  const heatmapCols = [1, 2, 3, 4, 5]; // X-axis (Likelihood)
+
   const getHeatmapColor = (likelihood: number, impact: number) => {
     const score = likelihood * impact;
-    if (score >= 15) return 'bg-red-500 shadow-inner';
-    if (score >= 8) return 'bg-orange-400 shadow-inner';
-    if (score >= 4) return 'bg-amber-300 shadow-inner';
-    return 'bg-emerald-400 shadow-inner';
+    if (score >= 15) return 'bg-red-500 hover:bg-red-600';
+    if (score >= 8) return 'bg-orange-400 hover:bg-orange-500';
+    if (score >= 4) return 'bg-amber-300 hover:bg-amber-400';
+    return 'bg-emerald-400 hover:bg-emerald-500';
   };
 
   const riskCounts: Record<string, number> = {};
@@ -106,10 +110,8 @@ export default function DashboardPage() {
     riskCounts[key] = (riskCounts[key] || 0) + 1;
   });
 
-  const handleCellClick = (key: string, count: number) => {
-    if (count === 0) return;
-    const [likelihood, impact] = key.split('-');
-    router.push(`/risks?likelihood=${likelihood}&impact=${impact}`);
+  const handleCellClick = (l: number, i: number) => {
+    router.push(`/risks?likelihood=${l}&impact=${i}`);
   };
 
   return (
@@ -120,13 +122,13 @@ export default function DashboardPage() {
           <p className="text-muted-foreground text-lg font-medium">Pilotage souverain de la certification et de la résilience cyber.</p>
         </div>
         <div className="flex items-center gap-4">
-          <Card className="flex items-center gap-4 px-6 py-3 bg-emerald-500/10 backdrop-blur rounded-2xl border-emerald-500/20 shadow-xl group hover:border-emerald-500/40 transition-all">
-            <div className="size-12 rounded-xl bg-emerald-500 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <Database className="size-6" />
+          <Card className="flex items-center gap-4 px-6 py-3 bg-primary/10 backdrop-blur rounded-2xl border-primary/20 shadow-xl group hover:border-primary/40 transition-all">
+            <div className="size-14 rounded-xl bg-primary flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <span className="text-2xl font-black">{securityScore}%</span>
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">{t('dataResidency')}</p>
-              <p className="text-xl font-black text-emerald-900">{t('sovereignCloud')}</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">{t('maturityLevels')}</p>
+              <p className="text-xl font-black text-foreground">Score GRC Global</p>
             </div>
           </Card>
           <Button size="lg" className="gap-2 shadow-2xl shadow-primary/30 rounded-2xl px-8 h-14 font-black uppercase tracking-widest text-xs" onClick={() => router.push('/analytics')}>
@@ -140,8 +142,8 @@ export default function DashboardPage() {
         {[
           { title: t('complianceOverview'), value: `${complianceRate}%`, sub: 'Standard ISO 27002', icon: ShieldCheck, trend: 'up' },
           { title: t('activeIncidents'), value: activeIncidents?.length.toString() || '0', sub: 'Urgence de riposte', icon: AlertCircle, trend: (activeIncidents?.length || 0) > 0 ? 'down' : 'up', color: (activeIncidents?.length || 0) > 0 ? 'text-destructive' : 'text-emerald-500' },
-          { title: t('auditReadiness'), value: evidenceCoverage > 70 ? 'Optimale' : evidenceCoverage > 40 ? 'Élevée' : 'Critique', sub: `Preuves: ${evidenceCoverage}%`, icon: FileCheck, trend: 'neutral', color: 'text-primary' },
-          { title: t('maturityLevels'), value: `Niv. ${complianceRate > 70 ? '4' : '3'}`, sub: 'Objectif Performance', icon: Target, trend: 'up' },
+          { title: t('openVulns'), value: vulns?.filter(v => v.status !== 'Corrigée').length.toString() || '0', sub: 'Failles à patcher', icon: ShieldAlert, trend: 'neutral', color: 'text-orange-500' },
+          { title: t('auditReadiness'), value: evidenceCoverage > 70 ? 'Optimale' : 'Critique', sub: `Preuves: ${evidenceCoverage}%`, icon: FileCheck, trend: 'neutral', color: 'text-primary' },
         ].map((item, idx) => (
           <Card key={idx} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 bg-white/60 backdrop-blur border-border/40 overflow-hidden relative rounded-[2.5rem]">
             <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-20 transition-opacity">
@@ -209,7 +211,7 @@ export default function DashboardPage() {
             <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
               <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
                 <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest">
-                  <ShieldCheck className="size-5 text-primary" />
+                  <Target className="size-5 text-primary" />
                   Performance Normative
                 </CardTitle>
               </CardHeader>
@@ -236,30 +238,37 @@ export default function DashboardPage() {
             <Card className="bg-white/60 backdrop-blur border-border/40 shadow-xl rounded-[2.5rem] overflow-hidden">
               <CardHeader className="bg-accent/5 pb-4 border-b border-border/20">
                 <CardTitle className="text-lg font-black flex items-center gap-2 uppercase tracking-widest text-primary">
-                  <Calendar className="size-5" />
-                  {t('complianceCalendar')}
+                  <Grid3X3 className="size-5" />
+                  {t('riskHeatmap')}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-0">
-                <div className="divide-y divide-border/20">
-                  {[
-                    { label: "Revue de direction Q2", date: "15 Mai", type: "Audit" },
-                    { label: "Test de BCDR / DRP", date: "22 Mai", type: "Test" },
-                    { label: "Revue des Accès", date: "01 Juin", type: "Compliance" },
-                  ].map((event, i) => (
-                    <div key={i} className="p-4 flex items-center justify-between hover:bg-primary/5 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-[10px]">
-                          {event.date.split(' ')[0]}
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold">{event.label}</p>
-                          <p className="text-[9px] text-muted-foreground uppercase font-black">{event.type}</p>
-                        </div>
-                      </div>
-                      <Badge variant="outline" className="text-[8px]">{event.date.split(' ')[1]}</Badge>
-                    </div>
-                  ))}
+              <CardContent className="p-6">
+                <div className="flex flex-col gap-1 items-center justify-center h-[240px]">
+                  <div className="grid grid-cols-5 gap-1.5 w-full max-w-[240px]">
+                    {heatmapMatrix.map((impact) => 
+                      heatmapCols.map((likelihood) => {
+                        const count = riskCounts[`${likelihood}-${impact}`] || 0;
+                        return (
+                          <div 
+                            key={`${likelihood}-${impact}`}
+                            onClick={() => count > 0 && handleCellClick(likelihood, impact)}
+                            className={cn(
+                              "aspect-square rounded-md flex items-center justify-center text-[10px] font-black text-white transition-all cursor-pointer",
+                              getHeatmapColor(likelihood, impact),
+                              count === 0 && "opacity-20 grayscale"
+                            )}
+                          >
+                            {count > 0 ? count : ''}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                  <div className="flex justify-between w-full max-w-[240px] mt-2 px-1">
+                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Faible</span>
+                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Probabilité →</span>
+                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Haute</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>

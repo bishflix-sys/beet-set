@@ -12,6 +12,7 @@ export const translations = {
     cyfun: 'Conformité (ISO 27001)',
     analytics: 'Analytique & Rapports',
     vendors: 'Gestion des Tiers (TPRM)',
+    vulnerabilities: 'Vulnérabilités (8.8)',
     settings: 'Paramètres',
     navGeneral: 'Général',
     navCompliance: 'Gouvernance & Conformité',
@@ -37,7 +38,7 @@ export const translations = {
     newIncident: 'Déclarer un incident',
     framework: 'Référentiel',
     status: 'État',
-    french: 'Français',
+    french: 'Farañse',
     wolof: 'Wolof',
     manageControls: 'Gérez vos contrôles ISO 27002.',
     addControl: 'Nouveau Contrôle',
@@ -132,7 +133,12 @@ export const translations = {
     rto: 'RTO (Temps)',
     rpo: 'RPO (Données)',
     dataResidency: 'Résidence des Données',
-    sovereignCloud: 'Cloud Souverain (SN)'
+    sovereignCloud: 'Cloud Souverain (SN)',
+    vulnScanner: 'Scanner de failles (IA)',
+    scanNow: 'Lancer le scan',
+    openVulns: 'Failles Ouvertes',
+    remediationPlan: 'Plan de Correction',
+    cveDatabase: 'Registre CVE'
   },
   wo: {
     appName: 'beet set',
@@ -144,6 +150,7 @@ export const translations = {
     cyfun: 'Natt sa bopp (ISO 27001)',
     analytics: 'Analytique ak Rapoor',
     vendors: 'Saytu Fournisseur yi',
+    vulnerabilities: 'Gaax-gaax yi (8.8)',
     settings: 'Gëstatu',
     navGeneral: 'Lu ëpp',
     navCompliance: 'Yoon ak Sëñ',
@@ -264,7 +271,12 @@ export const translations = {
     rto: 'RTO (Waqtu)',
     rpo: 'RPO (Data)',
     dataResidency: 'Fi data yi ne',
-    sovereignCloud: 'Cloud Sénégal (SN)'
+    sovereignCloud: 'Cloud Sénégal (SN)',
+    vulnScanner: 'Scanner failles (IA)',
+    scanNow: 'Lancer scan bi',
+    openVulns: 'Failles yu bari solo',
+    remediationPlan: 'Faj failles yi',
+    cveDatabase: 'CVE Registre'
   }
 };
 
