@@ -232,7 +232,15 @@ export default function DashboardPage() {
                     heatmapCols.map((likelihood) => {
                       const count = riskCounts[`${likelihood}-${impact}`] || 0;
                       return (
-                        <div key={`${likelihood}-${impact}`} className={cn("rounded-sm flex items-center justify-center text-[10px] font-black text-white", getHeatmapColor(likelihood, impact), count === 0 && "opacity-20")}>
+                        <div 
+                          key={`${likelihood}-${impact}`} 
+                          onClick={() => count > 0 && router.push(`/risks?likelihood=${likelihood}&impact=${impact}`)}
+                          className={cn(
+                            "rounded-sm flex items-center justify-center text-[10px] font-black text-white transition-transform", 
+                            getHeatmapColor(likelihood, impact), 
+                            count === 0 ? "opacity-20 cursor-default" : "cursor-pointer hover:scale-110"
+                          )}
+                        >
                           {count > 0 ? count : ''}
                         </div>
                       );

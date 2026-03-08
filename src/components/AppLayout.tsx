@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
@@ -83,6 +83,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const firestore = useFirestore();
+  const [searchQuery, setSearchQuery] = useState('');
 
   const notificationsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -112,6 +113,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const markNotificationRead = (id: string) => {
     if (!firestore) return;
     updateDoc(doc(firestore, 'notifications', id), { read: true });
+  };
+
+  const handleGlobalSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    
+    // Logic simple : rediriger vers la page appropriée selon le mot clé
+    const q = searchQuery.toLowerCase();
+    if (q.includes('risk') || q.includes('risque')) router.push('/risks');
+    else if (q.includes('asset') || q.includes('actif')) router.push('/risks');
+    else if (q.includes('control') || q.includes('contrôle')) router.push('/controls');
+    else if (q.includes('policy') || q.includes('politique')) router.push('/policies');
+    else if (q.includes('vuln')) router.push('/vulnerabilities');
+    else if (q.includes('incident')) router.push('/incidents');
+    
+    setSearchQuery('');
   };
 
   if (loading) return (
@@ -238,13 +255,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <header className="h-20 border-b border-border/40 bg-white/40 backdrop-blur-md flex items-center justify-between px-8 sticky top-0 z-40">
             <div className="flex items-center gap-6 flex-1">
               <SidebarTrigger className="hover:bg-accent/50 rounded-lg p-2" />
-              <div className="hidden md:flex items-center relative w-96 max-w-full">
+              <form onSubmit={handleGlobalSearch} className="hidden md:flex items-center relative w-96 max-w-full">
                 <Search className="absolute left-3 size-4 text-muted-foreground" />
                 <Input 
                   placeholder="Rechercher partout..." 
                   className="pl-10 bg-accent/30 border-none focus-visible:ring-primary/30 rounded-xl h-10 w-full" 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                 />
-              </div>
+              </form>
             </div>
             <div className="flex items-center gap-3">
               <Popover>
