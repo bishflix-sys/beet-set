@@ -14,6 +14,7 @@ import { Search, History, Clock, User, Download, FileSpreadsheet } from 'lucide-
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
 
 export default function AuditPage() {
   const { t, language } = useLanguage();

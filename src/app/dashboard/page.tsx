@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/components/LanguageContext';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -17,7 +17,7 @@ import {
   ResponsiveContainer, 
   Cell,
 } from 'recharts';
-import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle } from 'lucide-react';
+import { Shield, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Bell, AlertTriangle, ShieldCheck, Grid3X3, ArrowRight, Newspaper, Loader2, Info, Flag, CheckCircle2, Circle, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -36,11 +36,13 @@ export default function DashboardPage() {
   const controlsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'controls') : null, [firestore]);
   const risksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'risks') : null, [firestore]);
   const activeIncidentsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'incidents'), where('status', '!=', 'Résolu')) : null, [firestore]);
+  const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
 
   const { data: incidents } = useCollection(incidentsQuery);
   const { data: controls } = useCollection(controlsQuery);
   const { data: risks } = useCollection(risksQuery);
   const { data: activeIncidents } = useCollection(activeIncidentsQuery);
+  const { data: tasks } = useCollection(tasksQuery);
 
   useEffect(() => {
     const fetchThreatIntel = async () => {
@@ -60,6 +62,13 @@ export default function DashboardPage() {
   const complianceRate = controls && controls.length > 0 
     ? Math.round((controls.filter((c: any) => c.status === 'Conforme').length / controls.length) * 100) 
     : 0;
+
+  const securityScore = useMemo(() => {
+    let score = complianceRate;
+    if (activeIncidents && activeIncidents.length > 0) score -= (activeIncidents.length * 5);
+    if (risks && risks.length > 0) score -= (risks.filter((r: any) => r.score >= 15).length * 3);
+    return Math.max(0, Math.min(100, score));
+  }, [complianceRate, activeIncidents, risks]);
 
   const frameworkData = [
     { name: 'ISO 27001', value: 85, color: 'hsl(var(--primary))' },
@@ -99,16 +108,22 @@ export default function DashboardPage() {
 
   return (
     <AppLayout>
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-4xl font-black tracking-tighter text-foreground">{t('welcome')}</h1>
           <p className="text-muted-foreground text-lg font-medium">Pilotage souverain de la certification et de la résilience cyber.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <Badge variant="outline" className="px-3 py-1 bg-emerald-50 text-emerald-700 border-emerald-200/50 font-black text-[10px] uppercase tracking-[0.2em]">
-            Temps Réel ISO 27001
-          </Badge>
-          <Button size="sm" className="gap-2 shadow-2xl shadow-primary/30 rounded-2xl px-8 h-12 font-bold" onClick={() => router.push('/analytics')}>
+        <div className="flex items-center gap-4">
+          <Card className="flex items-center gap-4 px-6 py-3 bg-white/60 backdrop-blur rounded-2xl border-border/40 shadow-xl group hover:border-primary/30 transition-all">
+            <div className="size-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+              <ShieldCheck className="size-6" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Security Score</p>
+              <p className="text-2xl font-black text-foreground">{securityScore}%</p>
+            </div>
+          </Card>
+          <Button size="lg" className="gap-2 shadow-2xl shadow-primary/30 rounded-2xl px-8 h-14 font-black uppercase tracking-widest text-xs" onClick={() => router.push('/analytics')}>
             <ArrowUpRight className="size-4" />
             Reporting Analyste
           </Button>
@@ -143,25 +158,24 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* Certification Roadmap */}
-      <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-xl rounded-[2.5rem] overflow-hidden">
+      <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-2xl rounded-[2.5rem] overflow-hidden">
         <CardHeader className="p-8 border-b border-slate-800 flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-xl font-black flex items-center gap-3 uppercase tracking-widest">
               <Flag className="size-6 text-primary" />
               Parcours de Certification ISO 27001
             </CardTitle>
-            <CardDescription className="text-slate-400 mt-1">Échéancier stratégique vers la conformité totale.</CardDescription>
+            <CardDescription className="text-slate-400 mt-1">Échéancier stratégique vers la conformité totale et souveraine.</CardDescription>
           </div>
-          <Badge className="bg-primary/20 text-primary border-primary/40 px-4 py-1">Étape 4 sur 7</Badge>
+          <Badge className="bg-primary/20 text-primary border-primary/40 px-6 py-1.5 font-bold uppercase tracking-widest text-[10px]">Étape 4 sur 7</Badge>
         </CardHeader>
-        <CardContent className="p-8 overflow-x-auto">
-          <div className="flex items-start justify-between min-w-[800px] relative">
+        <CardContent className="p-10 overflow-x-auto">
+          <div className="flex items-start justify-between min-w-[900px] relative">
             <div className="absolute top-[18px] left-0 right-0 h-0.5 bg-slate-800 z-0" />
             {certificationSteps.map((step, i) => (
-              <div key={i} className="flex flex-col items-center gap-3 relative z-10 flex-1">
+              <div key={i} className="flex flex-col items-center gap-4 relative z-10 flex-1">
                 <div className={cn(
-                  "size-9 rounded-full flex items-center justify-center border-4 border-slate-900",
+                  "size-10 rounded-full flex items-center justify-center border-4 border-slate-900 shadow-xl transition-all hover:scale-110",
                   step.status === 'completed' ? "bg-emerald-500 text-white" : 
                   step.status === 'in-progress' ? "bg-primary text-white animate-pulse" : 
                   "bg-slate-800 text-slate-500"
@@ -169,13 +183,13 @@ export default function DashboardPage() {
                   {step.status === 'completed' ? <CheckCircle2 className="size-5" /> : <Circle className="size-4" />}
                 </div>
                 <div className="text-center">
-                  <p className={cn("text-[10px] font-black uppercase tracking-widest", 
+                  <p className={cn("text-[10px] font-black uppercase tracking-widest mb-1", 
                     step.status === 'completed' ? "text-emerald-400" : 
                     step.status === 'in-progress' ? "text-primary" : "text-slate-500"
                   )}>
                     {step.label}
                   </p>
-                  <p className="text-[9px] text-slate-500 mt-1 font-mono">{step.date}</p>
+                  <p className="text-[9px] text-slate-500 font-mono italic">{step.date}</p>
                 </div>
               </div>
             ))}
@@ -197,7 +211,7 @@ export default function DashboardPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={frameworkData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={10} font-weight="bold" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={10} fontWeight="bold" />
                     <YAxis unit="%" axisLine={false} tickLine={false} fontSize={10} />
                     <Tooltip 
                       cursor={{ fill: 'hsl(var(--accent))' }}
@@ -267,7 +281,7 @@ export default function DashboardPage() {
                   <Newspaper className="size-4" />
                   Threat Intelligence (5.7)
                 </CardTitle>
-                <Badge variant="outline" className="text-[8px] border-emerald-500/30 text-emerald-400">Live AI Feed</Badge>
+                <Badge variant="outline" className="text-[8px] border-emerald-500/30 text-emerald-400 font-bold">Live AI Feed</Badge>
               </CardHeader>
               <CardContent className="p-6">
                 {intelLoading ? (
@@ -278,22 +292,23 @@ export default function DashboardPage() {
                 ) : threatIntel ? (
                   <div className="space-y-4">
                     {threatIntel.trendingThreats.slice(0, 2).map((threat, i) => (
-                      <div key={i} className="p-3 bg-slate-950/40 border border-slate-800 rounded-2xl hover:border-emerald-500/30 transition-colors group">
-                        <div className="flex justify-between items-start mb-1">
+                      <div key={i} className="p-4 bg-slate-950/40 border border-slate-800 rounded-2xl hover:border-emerald-500/30 transition-colors group">
+                        <div className="flex justify-between items-start mb-2">
                           <span className="text-xs font-black text-slate-200">{threat.title}</span>
-                          <Badge className={cn("text-[8px] h-4", threat.severity === 'Haute' ? 'bg-red-500' : 'bg-orange-500')}>{threat.severity}</Badge>
+                          <Badge className={cn("text-[8px] h-4 font-black uppercase", threat.severity === 'Haute' ? 'bg-red-500' : 'bg-orange-500')}>{threat.severity}</Badge>
                         </div>
-                        <p className="text-[10px] text-slate-400 leading-relaxed line-clamp-2">{threat.description}</p>
+                        <p className="text-[10px] text-slate-400 leading-relaxed line-clamp-2 italic">{threat.description}</p>
                       </div>
                     ))}
-                    <div className="pt-2">
-                      <p className="text-[9px] text-emerald-400 font-mono italic opacity-70">Expert Advice: {threatIntel.generalAdvisory.substring(0, 100)}...</p>
+                    <div className="pt-2 flex items-center gap-2">
+                      <Zap className="size-3 text-emerald-500" />
+                      <p className="text-[9px] text-emerald-400 font-mono italic opacity-70">Conseil Expert: {threatIntel.generalAdvisory.substring(0, 80)}...</p>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center gap-3 p-4 bg-slate-950/20 border border-dashed border-slate-800 rounded-2xl">
                     <Info className="size-4 text-slate-600" />
-                    <p className="text-[10px] text-slate-500 font-bold italic">Indisponible temporairement.</p>
+                    <p className="text-[10px] text-slate-500 font-bold italic">Flux temporairement indisponible.</p>
                   </div>
                 )}
               </CardContent>

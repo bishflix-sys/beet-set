@@ -152,7 +152,8 @@ export const translations = {
     warning: 'Alerte',
     critical: 'Critique',
     implementMeasure: 'Lancer l\'action',
-    generateDraftAi: 'Générer brouillon (IA)'
+    generateDraftAi: 'Générer brouillon (IA)',
+    advancedFilters: 'Filtres avancés'
   },
   wo: {
     appName: 'beet set',
@@ -304,7 +305,8 @@ export const translations = {
     warning: 'Mëshëtu',
     critical: 'Doy waar',
     implementMeasure: 'Jëfe li ñu digle',
-    generateDraftAi: 'Defar ma yoon bi (IA)'
+    generateDraftAi: 'Defar ma yoon bi (IA)',
+    advancedFilters: 'Filtres avancés'
   }
 };
 
