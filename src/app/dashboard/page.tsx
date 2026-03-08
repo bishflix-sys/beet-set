@@ -8,16 +8,22 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer, 
-  Cell,
-} from 'recharts';
-import { ShieldCheck, AlertCircle, FileCheck, Target, TrendingUp, ArrowUpRight, Grid3X3, Newspaper, Loader2, Zap, Flag, CheckCircle2, Circle, Calendar, ShieldAlert, Monitor, Server, Cpu, Globe, Database, Lock } from 'lucide-react';
+  ShieldCheck, 
+  AlertCircle, 
+  Flag, 
+  CheckCircle2, 
+  Circle, 
+  Calendar, 
+  ShieldAlert, 
+  Monitor, 
+  Globe, 
+  Database, 
+  Lock, 
+  ArrowUpRight, 
+  Grid3X3, 
+  Newspaper, 
+  Loader2 
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
