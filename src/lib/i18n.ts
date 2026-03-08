@@ -140,7 +140,10 @@ export const translations = {
     remediationPlan: 'Correction',
     cveDatabase: 'Registre CVE',
     activityLog: 'Journal des activités système.',
-    filterAudit: 'Filtrer le journal...'
+    filterAudit: 'Filtrer le journal...',
+    source: 'Origine',
+    createTask: 'Créer tâche',
+    remediationTask: 'Tâche de remédiation'
   },
   wo: {
     appName: 'beet set',
@@ -280,7 +283,10 @@ export const translations = {
     remediationPlan: 'Faj failles yi',
     cveDatabase: 'CVE Registre',
     activityLog: 'Li ñu def ci biir système bi.',
-    filterAudit: 'Wër ci journal bi...'
+    filterAudit: 'Wër ci journal bi...',
+    source: 'Fi mu jogué',
+    createTask: 'Defar liggeey',
+    remediationTask: 'Faj gaax-gaax'
   }
 };
 
