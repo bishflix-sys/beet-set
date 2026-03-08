@@ -113,7 +113,7 @@ export const translations = {
     strategyRecommended: 'Stratégie recommandée',
     suggestedMeasures: 'Mesures suggérées',
     aiAnalysis: 'Analyse IA',
-    evidence: 'Firndé yi',
+    evidence: 'Firndé yi (Preuves)',
     linkEvidence: 'Lier une preuve',
     evidenceUrl: 'URL de la preuve',
     evidenceNote: 'Note explicative',
@@ -153,7 +153,9 @@ export const translations = {
     critical: 'Critique',
     implementMeasure: 'Lancer l\'action',
     generateDraftAi: 'Générer brouillon (IA)',
-    advancedFilters: 'Filtres avancés'
+    advancedFilters: 'Filtres avancés',
+    evidenceLibrary: 'Dossier Firndé',
+    evidenceDescription: 'Référentiel centralisé des preuves de conformité.'
   },
   wo: {
     appName: 'beet set',
@@ -271,7 +273,7 @@ export const translations = {
     evidenceUrl: 'URL firndé bi',
     evidenceNote: 'Bind leral',
     auditTrail: 'Journal Audit bi',
-    complianceAlerts: 'Avertissement yi',
+    complianceAlerts: 'Xibaar yi',
     noAlerts: 'Amul dara luy lor.',
     myProfile: 'Sama jëmm',
     profileStats: 'Saytu jëf yi',
@@ -306,7 +308,9 @@ export const translations = {
     critical: 'Doy waar',
     implementMeasure: 'Jëfe li ñu digle',
     generateDraftAi: 'Defar ma yoon bi (IA)',
-    advancedFilters: 'Filtres avancés'
+    advancedFilters: 'Filtres avancés',
+    evidenceLibrary: 'Dossier Firndé',
+    evidenceDescription: 'Fi ñu denc firndé yi.'
   }
 };
 

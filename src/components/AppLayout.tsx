@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
@@ -23,7 +23,8 @@ import {
   History,
   AlertCircle,
   Check,
-  ListTodo
+  ListTodo,
+  Library
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { useAuth, useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -131,6 +132,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       label: t('navCompliance'),
       items: [
         { name: t('controls'), href: '/controls', icon: ShieldCheck },
+        { name: t('evidenceLibrary'), href: '/evidence', icon: Library },
         { name: t('policies'), href: '/policies', icon: FileText },
         { name: t('cyfun'), href: '/cyfun', icon: ClipboardList },
       ]
