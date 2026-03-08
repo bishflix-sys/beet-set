@@ -23,9 +23,9 @@ const DEMO_CONTROLS = [
 ];
 
 const DEMO_ASSETS = [
-  { name: 'Base de données clients', type: 'Données', criticality: 'Critique', owner: 'DSI', confidentiality: 4, integrity: 4, availability: 3, status: 'Active' },
-  { name: 'Serveur de messagerie', type: 'Infrastructure', criticality: 'Élevée', owner: 'Admin Réseau', confidentiality: 3, integrity: 3, availability: 4, status: 'Active' },
-  { name: 'PC Portable RH', type: 'Poste de travail', criticality: 'Moyenne', owner: 'Responsable RH', confidentiality: 3, integrity: 2, availability: 2, status: 'Active' },
+  { name: 'Base de données clients', type: 'Données', criticality: 'Critique', owner: 'DSI', confidentiality: 4, integrity: 4, availability: 3, status: 'Active', location: 'On-Premise', rto: '4h', rpo: '1h' },
+  { name: 'Serveur de messagerie', type: 'Infrastructure', criticality: 'Élevée', owner: 'Admin Réseau', confidentiality: 3, integrity: 3, availability: 4, status: 'Active', location: 'Cloud', rto: '2h', rpo: '30m' },
+  { name: 'PC Portable RH', type: 'Poste de travail', criticality: 'Moyenne', owner: 'Responsable RH', confidentiality: 3, integrity: 2, availability: 2, status: 'Active', location: 'On-Premise', rto: '24h', rpo: '4h' },
 ];
 
 const DEMO_RISKS = [
@@ -57,6 +57,10 @@ const DEMO_CLAUSES = [
   { id: '4', status: 'completed' },
   { id: '5', status: 'completed' },
   { id: '6', status: 'in-progress' },
+  { id: '7', status: 'pending' },
+  { id: '8', status: 'pending' },
+  { id: '9', status: 'pending' },
+  { id: '10', status: 'pending' },
 ];
 
 export function GrcTerminal() {
@@ -66,8 +70,8 @@ export function GrcTerminal() {
   const [isMinimized, setIsMinimized] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<TerminalLine[]>([
-    { type: 'output', text: 'beet set GRC OS v1.6.0 (Operational Edition)' },
-    { type: 'output', text: 'Connecté au terminal sécurisé. Tapez /seed pour initialiser la base opérationnelle.' }
+    { type: 'output', text: 'beet set GRC OS v1.8.0 (Sovereign Core)' },
+    { type: 'output', text: 'Connecté au terminal sécurisé. Tapez /seed pour initialiser l\'environnement complet.' }
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -97,12 +101,14 @@ export function GrcTerminal() {
     const newLines: TerminalLine[] = [...history, { type: 'input', text: cmd }];
     
     if (cmd.startsWith('/help')) {
-      newLines.push({ type: 'output', text: 'Commandes : /help, /status, /clear, /seed' });
+      newLines.push({ type: 'output', text: 'Commandes : /help, /status, /clear, /seed, /whoami' });
+    } else if (cmd.startsWith('/whoami')) {
+      newLines.push({ type: 'output', text: `Utilisateur : ${auth?.currentUser?.email || 'Invité'}` });
     } else if (cmd.startsWith('/status')) {
-      newLines.push({ type: 'output', text: 'Système GRC opérationnel. Noyau IA actif.' });
+      newLines.push({ type: 'output', text: 'Système GRC opérationnel. Noyau IA actif. Résidence des données : Sénégal.' });
     } else if (cmd.startsWith('/seed')) {
       if (firestore) {
-        newLines.push({ type: 'output', text: 'Initialisation des référentiels opérationnels...' });
+        newLines.push({ type: 'output', text: 'Injection des référentiels souverains...' });
         
         DEMO_CONTROLS.forEach(c => addDoc(collection(firestore, 'controls'), { ...c, lastUpdated: new Date().toISOString() }));
         DEMO_ASSETS.forEach(a => addDoc(collection(firestore, 'assets'), { ...a, createdAt: serverTimestamp() }));
@@ -113,8 +119,17 @@ export function GrcTerminal() {
         DEMO_TASKS.forEach(t => addDoc(collection(firestore, 'tasks'), { ...t, createdAt: serverTimestamp(), createdBy: auth?.currentUser?.email }));
         DEMO_VULNS.forEach(v => addDoc(collection(firestore, 'vulnerabilities'), { ...v, identifiedAt: new Date().toISOString() }));
 
-        newLines.push({ type: 'output', text: 'Success: Base de données complète injectée (Vulnerabilités incluses).' });
-        logActivity('Seeding Base', 'Importation complète de la base opérationnelle avec failles techniques.');
+        // Add dummy notifications
+        addDoc(collection(firestore, 'notifications'), {
+          title: 'Nouvel audit requis',
+          message: 'Le contrôle 5.15 nécessite une mise à jour des preuves.',
+          type: 'compliance',
+          read: false,
+          timestamp: serverTimestamp()
+        });
+
+        newLines.push({ type: 'output', text: 'Success: Environnement complet injecté. Roadmap activée.' });
+        logActivity('Seeding Global', 'Initialisation complète du SMSI souverain avec roadmap dynamique.');
       }
     } else if (cmd.startsWith('/clear')) {
       setHistory([]);
