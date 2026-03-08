@@ -71,6 +71,7 @@ export const translations = {
     documentTitle: 'Document',
     version: 'Version',
     lastReview: 'Dernière revue',
+    nextReview: 'Prochaine revue',
     riskInventoryDescription: 'Analyse selon la méthodologie ISO 27005.',
     businessAssets: 'Actifs Critiques',
     assetDescription: 'Systèmes et données stratégiques.',
@@ -81,6 +82,7 @@ export const translations = {
     score: 'Impact',
     treatment: 'Traitement',
     addAsset: 'Ajouter un actif',
+    addPolicy: 'Ajouter une politique',
     assessRisk: 'Nouveau risque',
     authError: "Erreur d'authentification",
     loginSuccess: "Connexion réussie",
@@ -149,7 +151,8 @@ export const translations = {
     active: 'Actif',
     warning: 'Alerte',
     critical: 'Critique',
-    implementMeasure: 'Lancer l\'action'
+    implementMeasure: 'Lancer l\'action',
+    generateDraftAi: 'Générer brouillon (IA)'
   },
   wo: {
     appName: 'beet set',
@@ -220,6 +223,7 @@ export const translations = {
     documentTitle: 'Titre u mbind mi',
     version: 'Version',
     lastReview: 'Saytu bi mujj',
+    nextReview: 'Saytu bi war',
     riskInventoryDescription: 'Saytu alal yi ak gaax-gaax ISO 27005 yi.',
     businessAssets: 'Alal u mbooloo mi',
     assetDescription: 'Limu alal yi ak dencuway yi.',
@@ -230,6 +234,7 @@ export const translations = {
     score: 'Natt bi',
     treatment: 'Faj bi',
     addAsset: 'Yokku alal',
+    addPolicy: 'Yokku yoon',
     assessRisk: 'Natt gaax-gaax',
     authError: "Njuumte ci ubbi bunt bi",
     loginSuccess: "Duggu nga ak jàmm",
@@ -298,7 +303,8 @@ export const translations = {
     active: 'Mu ngi dox',
     warning: 'Mëshëtu',
     critical: 'Doy waar',
-    implementMeasure: 'Jëfe li ñu digle'
+    implementMeasure: 'Jëfe li ñu digle',
+    generateDraftAi: 'Defar ma yoon bi (IA)'
   }
 };
 
